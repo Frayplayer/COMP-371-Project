@@ -1,0 +1,278 @@
+# Study Room Reservation System — Project Documentation
+
+> Final system reference. Project repository: https://github.com/Frayplayer/COMP-371-Project. Personal identity, course-section, instructor, and demo-video details are intentionally not fabricated; complete the remaining placeholders in the checkpoint templates before submission. The course PDF/pasted specification was not available in the repository or session Library during implementation, so verify any additional rubric-specific requirements before submitting.
+
+## 1. Purpose and scope
+
+Students use the console application to browse study rooms, check availability for a time range, reserve a room, view or cancel their own reservations, and check in near a booking's start. The system persists the sample room catalog and reservation records in MongoDB. Authentication, administrative room management, notifications, and booking edits are outside this individual-project scope.
+
+### Functional requirements
+
+| ID | Requirement |
+|---|---|
+| FR-1 | Display room ID, name, capacity, and features. |
+| FR-2 | Return rooms with no active reservation overlapping a requested interval. |
+| FR-3 | Reserve an existing room if the student policy and room-availability rules pass. |
+| FR-4 | List the reservations associated with the entered student ID. |
+| FR-5 | Cancel an owned reservation when its state allows cancellation. |
+| FR-6 | Check in to an owned reservation only during the check-in window. |
+
+### Non-functional requirements
+
+| ID | Requirement |
+|---|---|
+| NFR-1 | Compile with Java 21 using Maven. |
+| NFR-2 | Persist through MongoDB behind the `StudyRoomRepository` abstraction. |
+| NFR-3 | Keep unit tests deterministic and runnable without a live MongoDB instance. |
+| NFR-4 | Read MongoDB settings from environment variables and provide no committed credentials. |
+| NFR-5 | Keep invalid booking and lifecycle operations explicit to the user. |
+
+## 2. Business rules
+
+1. Student ID is required, but is only a console identity label; there is no authentication.
+2. Reservation start must be strictly after the current time; end must be strictly after start.
+3. Reservation duration must not exceed four hours.
+4. Each student may have at most three active reservations (`RESERVED` or `CHECKED_IN`).
+5. Active reservations for the same room conflict when `existing.start < requested.end` and `existing.end > requested.start`; adjacent time slots do not overlap.
+6. Check-in is permitted from 15 minutes before through 15 minutes after the scheduled start, inclusive.
+7. Only a `RESERVED` reservation can be cancelled or checked in. `CHECKED_IN`, `CANCELLED`, and `COMPLETED` are terminal for the operations exposed in this release.
+8. The local console interprets entered times using the host's default timezone; MongoDB stores instants.
+
+## 3. Use cases
+
+| Use case | Primary actor | Main success | Key rejection |
+|---|---|---|---|
+| Browse rooms | Student | Lists seeded rooms and features. | Database unavailable at application start. |
+| Find availability | Student | Lists rooms with no overlapping active reservation. | Invalid/non-future time interval. |
+| Reserve a room | Student | Saves a new `RESERVED` booking. | Unknown room, overlap, invalid duration, or active-booking limit. |
+| View reservations | Student | Displays bookings associated with the entered ID. | No matching reservations (empty result). |
+| Cancel reservation | Student | Saves state as `CANCELLED`; slot becomes available. | Missing/foreign booking or invalid state. |
+| Check in | Student | Saves state as `CHECKED_IN`. | Missing/foreign booking, invalid state, or outside check-in window. |
+
+## 4. Domain model
+
+- **Room** — stable room ID, display name, capacity, and feature list.
+- **Reservation** — unique ID, student ID, room ID, start/end instants, and lifecycle state.
+- **ReservationState** — state-specific operations that determine legal transitions.
+- **ReservationPolicy** — a replaceable policy for time and student booking limits.
+
+## 5. Design class diagram
+
+```mermaid
+classDiagram
+    class Main {
+      +main(String[] args)
+      -runMenu(Scanner, StudyRoomService)
+    }
+    class StudyRoomService {
+      -StudyRoomRepository repository
+      -ReservationPolicy policy
+      -Clock clock
+      +listRooms() List~Room~
+      +findAvailableRooms(Instant, Instant) List~Room~
+      +reserve(String, String, Instant, Instant) Reservation
+      +reservationsFor(String) List~Reservation~
+      +cancel(String, String) Reservation
+      +checkIn(String, String) Reservation
+    }
+    class StudyRoomRepository {
+      <<interface>>
+      +findAllRooms() List~Room~
+      +findRoomById(String) Optional~Room~
+      +findReservationsByStudent(String) List~Reservation~
+      +findReservationById(String) Optional~Reservation~
+      +findOverlappingReservations(String, Instant, Instant) List~Reservation~
+      +saveReservation(Reservation) void
+    }
+    class MongoStudyRoomRepository {
+      -MongoCollection rooms
+      -MongoCollection reservations
+    }
+    class ReservationPolicy {
+      <<interface>>
+      +validate(String, Instant, Instant, Instant, List~Reservation~) void
+      +validateSlot(Instant, Instant, Instant) void
+      +validateStudent(String, List~Reservation~) void
+    }
+    class StandardReservationPolicy
+    class Room {
+      +String id
+      +String name
+      +int capacity
+      +List~String~ features
+    }
+    class Reservation {
+      -String id
+      -String studentId
+      -String roomId
+      -Instant start
+      -Instant end
+      -ReservationState state
+      +cancel() void
+      +checkIn(Instant) void
+      +status() ReservationStatus
+    }
+    class ReservationState {
+      <<interface>>
+      +status() ReservationStatus
+      +cancel() ReservationState
+      +checkIn(Instant, Instant) ReservationState
+    }
+    class ReservedState
+    class CheckedInState
+    class CancelledState
+    class CompletedState
+
+    Main --> StudyRoomService
+    StudyRoomService --> StudyRoomRepository
+    StudyRoomService --> ReservationPolicy
+    StudyRoomRepository <|.. MongoStudyRoomRepository
+    ReservationPolicy <|.. StandardReservationPolicy
+    StudyRoomService --> Room
+    StudyRoomService --> Reservation
+    Reservation --> ReservationState
+    ReservationState <|.. ReservedState
+    ReservationState <|.. CheckedInState
+    ReservationState <|.. CancelledState
+    ReservationState <|.. CompletedState
+```
+
+`ReservationStates` is a factory of the concrete state objects; the names in the diagram describe its private implementation classes.
+
+## 6. Booking sequence
+
+```mermaid
+sequenceDiagram
+    actor Student
+    participant Console as Main / Console
+    participant Service as StudyRoomService
+    participant Policy as StandardReservationPolicy
+    participant Repo as StudyRoomRepository
+    participant Mongo as MongoDB
+    Student->>Console: choose room and time interval
+    Console->>Service: reserve(studentId, roomId, start, end)
+    Service->>Repo: findRoomById(roomId)
+    Repo->>Mongo: read room
+    Mongo-->>Repo: room document
+    Repo-->>Service: Room
+    Service->>Repo: findReservationsByStudent(studentId)
+    Repo->>Mongo: read student's reservations
+    Mongo-->>Repo: reservation documents
+    Repo-->>Service: reservations
+    Service->>Policy: validate(student, time, reservations, now)
+    Policy-->>Service: accepted or rule violation
+    Service->>Repo: findOverlappingReservations(roomId, start, end)
+    Repo->>Mongo: query active overlapping reservations
+    Mongo-->>Repo: conflict results
+    Repo-->>Service: no conflicts
+    Service->>Repo: saveReservation(new reservation)
+    Repo->>Mongo: upsert reservation document
+    Mongo-->>Repo: persisted
+    Repo-->>Service: saved
+    Service-->>Console: RESERVED reservation
+    Console-->>Student: show reservation ID and status
+```
+
+## 7. Reservation state model
+
+```mermaid
+stateDiagram-v2
+    [*] --> RESERVED: create valid booking
+    RESERVED --> CHECKED_IN: check in within +/- 15 minutes
+    RESERVED --> CANCELLED: cancel
+    CHECKED_IN --> COMPLETED: future extension only (not implemented)
+    CANCELLED --> [*]
+    COMPLETED --> [*]
+```
+
+`COMPLETED` is represented for the lifecycle model and persistence vocabulary, but this console release has no automatic completion job or completion command. It is not created by current use cases.
+
+## 8. Architecture and package view
+
+```mermaid
+flowchart LR
+    subgraph presentation["edu.comp371.studyroom"]
+      Main["Main (console UI / composition root)"]
+    end
+    subgraph application["application"]
+      Service["StudyRoomService"]
+      Policy["ReservationPolicy"]
+      Standard["StandardReservationPolicy"]
+    end
+    subgraph domain["domain"]
+      Room["Room"]
+      Reservation["Reservation"]
+      State["ReservationState / states"]
+    end
+    subgraph persistence["repository"]
+      Contract["StudyRoomRepository"]
+      MongoAdapter["MongoStudyRoomRepository"]
+    end
+    MongoDB[(MongoDB)]
+    Main --> Service
+    Service --> Policy
+    Standard -. implements .-> Policy
+    Service --> Contract
+    Service --> Room
+    Service --> Reservation
+    Reservation --> State
+    MongoAdapter -. implements .-> Contract
+    MongoAdapter --> MongoDB
+```
+
+The application depends on repository and policy interfaces. Only the MongoDB adapter imports the driver; the test suite uses a small in-memory repository implementation of the same contract.
+
+## 9. Design decision record
+
+### DDR-1 — Use a console interface
+
+- **Decision:** implement a line-oriented Java console rather than a web/mobile client.
+- **Context:** the assignment scope emphasizes a complete individual system, domain rules, persistence, and design patterns; no existing UI direction was present in the repository.
+- **Reason:** a console keeps implementation and setup small while exposing all core user workflows.
+- **Trade-off:** no concurrent sessions, authentication, browser interface, or rich input validation.
+
+### DDR-2 — Hide MongoDB behind a repository contract
+
+- **Decision:** define `StudyRoomRepository` and provide `MongoStudyRoomRepository`.
+- **Reason:** application behavior should not depend on MongoDB document/query APIs; tests can run against memory storage.
+- **Trade-off:** the current adapter uses straightforward read/check/write operations; it does not provide transactional protection against simultaneous booking races.
+
+### DDR-3 — Use Strategy for booking rules and State for lifecycle
+
+- **Decision:** inject `ReservationPolicy` and model booking transitions with `ReservationState`.
+- **Reason:** booking limits may change independently from the use-case service, while lifecycle transition validity belongs with the current reservation state.
+- **Trade-off:** additional types vs. keeping rules centralized and transitions explicit.
+
+## 10. Repository and MongoDB model
+
+Database default: `study_room_reservation`. Collections:
+
+- `rooms`: `_id`, `name`, `capacity`, `features`. The adapter upserts three sample rooms at initialization.
+- `reservations`: `_id`, `studentId`, `roomId`, `start`, `end`, `status`. Indexes are created on `(roomId, start, end)` and `studentId`.
+
+Configuration uses `MONGODB_URI` (default `mongodb://localhost:27017`) and `MONGODB_DATABASE` (default `study_room_reservation`). Do not check secrets into source control. For interactive use, MongoDB must be reachable at startup.
+
+## 11. Requirement-to-design-to-test traceability
+
+| Requirement | Design / implementation | Verification |
+|---|---|---|
+| FR-1 list rooms | `StudyRoomService.listRooms`, `MongoStudyRoomRepository.findAllRooms`, `Room` | CLI path; adapter can be smoke-tested against MongoDB. |
+| FR-2 find available rooms | overlap predicate in repository; service filters rooms | `createsReservationAndMakesRoomUnavailable`, `cancellationReleasesTimeSlot`. |
+| FR-3 booking rules and persistence | `StandardReservationPolicy`, `StudyRoomService.reserve`, repository save | `rejectsReservationLongerThanFourHours`, `rejectsOverlappingReservation`, `createsReservationAndMakesRoomUnavailable`. |
+| FR-4 view/cancel own bookings | `reservationsFor`, ownership check, state cancellation | `cancellationReleasesTimeSlot`, `rejectsCancellationByAnotherStudent`. |
+| FR-5 check-in | `StudyRoomService.checkIn`, `Reserved` state check-in window | `rejectsCheckInOutsideWindow`, `acceptsCheckInAtStartOfCheckInWindow`. |
+| FR-3 student limit | `StandardReservationPolicy` counts active reservations | `enforcesThreeActiveReservationsPerStudent`. |
+| NFR-1 Java 21/Maven | `pom.xml` compiler release 21 | `mvn clean test`, `mvn package`. |
+| NFR-2 MongoDB repository | `StudyRoomRepository`, `MongoStudyRoomRepository` | Live MongoDB smoke test requires locally configured service. |
+| NFR-3 no MongoDB needed by unit tests | test-only in-memory repository | JUnit tests run without database. |
+| NFR-4 secret-safe configuration | environment variables, no default credentials | README setup review. |
+
+## 12. Verification and known limitations
+
+Run `mvn clean test` and `mvn package` with JDK 21. Run `mvn exec:java` with a reachable MongoDB instance for an interactive smoke test. Automated tests cover multiple service behaviors with an in-memory repository; they do not prove live MongoDB integration.
+
+Known limitations: student IDs are unauthenticated; seed room metadata is fixed in source; concurrency races between availability check and save are not prevented with a transaction or unique slot constraint; no automatic transition to `COMPLETED`; timezone behavior follows the local machine. These are explicit prototype boundaries rather than claims of production readiness.
+
+## 13. Individual contribution declaration
+
+Complete and sign the editable declaration in [CP3](checkpoints/CP3-working-system.md). Do not fill in another person's identity or claim unverified contributions. Add course-permitted external sources or assistance according to the institution's policy.
