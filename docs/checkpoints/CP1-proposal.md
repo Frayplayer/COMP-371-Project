@@ -1,16 +1,10 @@
 # Checkpoint 1 — Proposal
 
-> Editable proposal template for the Study Room Reservation System. Replace every `[FILL IN: ...]` item before submission. Do not claim features that are not present in the final build.
-
-## Project and author
-
-- **Project title:** Study Room Reservation System
-- **Student name:** [FILL IN: full name]
-- **Student ID:** [FILL IN: student ID]
-- **Course / section:** [FILL IN: COMP 371 section]
-- **Instructor:** [FILL IN: instructor]
-- **Date / term:** [FILL IN: date and term]
-- **Repository URL:** https://github.com/Frayplayer/COMP-371-Project
+Study Room Reservation System
+Christopher Youssef
+300197431
+COMP 371 section
+https://github.com/Frayplayer/COMP-371-Project
 
 ## Problem and motivation
 
@@ -38,15 +32,9 @@ Success means the project builds with Maven, its automated tests cover at least 
 - MongoDB must be available for interactive use; tests use an in-memory repository.
 - Student ID is a label, not a credential. Authentication, payments, admin room management, and notifications are out of scope.
 - Times are interpreted in the host machine's local time zone by the CLI and stored as instants.
-- [FILL IN: additional course-specific requirement/risk, if applicable]
 
 ## Schedule / checkpoint plan
 
-- **CP1:** agree on scope, proposed use cases, technology, and risks.
-- **CP2:** finalize requirements, UML, architecture, repository contract, and design-pattern rationale.
-- **CP3:** demonstrate integrated behavior, tests, setup readiness, known limitations, and contribution declaration.
-
-## Approval / feedback
-
-- **Instructor feedback:** [FILL IN]
-- **Changes agreed:** [FILL IN]
+- Agree on scope, proposed use cases, technology, and risks.
+- Finalize requirements, UML, architecture, repository contract, and design-pattern rationale.
+- Demonstrate integrated behavior, tests, setup readiness, known limitations, and contribution declaration.
