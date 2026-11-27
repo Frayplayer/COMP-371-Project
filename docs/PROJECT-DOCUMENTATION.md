@@ -1,6 +1,24 @@
-# Study Room Reservation System — Project Documentation
+# Study Room Reservation System — Final Project Documentation
 
-> Final system reference. Project repository: https://github.com/Frayplayer/COMP-371-Project. Personal identity, course-section, instructor, and demo-video details are intentionally not fabricated; complete the remaining placeholders in the checkpoint templates before submission. The course PDF/pasted specification was not available in the repository or session Library during implementation, so verify any additional rubric-specific requirements before submitting.
+**Author:** Chritopher Youssef
+
+**Student number:** 300197431
+
+**Course:** COMP 371
+
+**Repository:** https://github.com/Frayplayer/COMP-371-Project
+
+> This is the final consolidated documentation assembled and refined through CP1, CP2, and CP3. The checkpoint files are successive stages of this same work, not three unrelated supplementary reports. The course specification PDF itself was not available in the repository or session Library during implementation; verify any additional rubric-specific requirements before submission.
+
+## Documentation progression: CP1 → CP2 → CP3
+
+| Stage | Work established | How it is carried forward |
+|---|---|---|
+| **CP1 — Proposal baseline** | Problem, user goal, four-feature scope, proposed Java/Maven/MongoDB direction, repository/Strategy/State approach, and initial rule assumptions. | CP2 retains the problem and scope, turns the assumptions into identified acceptance requirements, and refines the design. |
+| **CP2 — Requirements and design refinement** | FR/NFR baseline, rule boundaries, use cases, architecture and class relationships, repository responsibilities, pattern rationale, and integration status. | CP3 checks the same baseline against the implemented system and records verification, limitations, and any deviation. |
+| **CP3 — Integrated final stage** | Implementation alignment, build/test and package evidence, MongoDB readiness caveat, known limitations, and individual contribution declaration. | This consolidated document brings the proposal, requirements, UML, design rationale, implementation evidence, and traceability together as the final documentation. |
+
+The editable stage snapshots are `docs/checkpoints/CP1-proposal.md`, `CP2-requirements-design.md`, and `CP3-working-system.md`; corresponding PDF exports sit beside them. Their progression is summarized above so the final PDF remains the authoritative whole-project account.
 
 ## 1. Purpose and scope
 
@@ -269,10 +287,10 @@ Configuration uses `MONGODB_URI` (default `mongodb://localhost:27017`) and `MONG
 
 ## 12. Verification and known limitations
 
-Run `mvn clean test` and `mvn package` with JDK 21. Run `mvn exec:java` with a reachable MongoDB instance for an interactive smoke test. Automated tests cover multiple service behaviors with an in-memory repository; they do not prove live MongoDB integration.
+Final local verification used Java 22 and Maven 3.9.9; `pom.xml` targets Java release 21. `mvn clean test package` completed successfully with 8 tests, 0 failures, 0 errors, and 0 skipped. The automated tests use an in-memory repository and do not prove live MongoDB integration. A live interactive smoke test was not run: no `mongod` executable/service was available and `localhost:27017` was unreachable. For an interactive smoke test, configure a reachable local or Atlas MongoDB instance and run `mvn exec:java`.
 
 Known limitations: student IDs are unauthenticated; seed room metadata is fixed in source; concurrency races between availability check and save are not prevented with a transaction or unique slot constraint; no automatic transition to `COMPLETED`; timezone behavior follows the local machine. These are explicit prototype boundaries rather than claims of production readiness.
 
 ## 13. Individual contribution declaration
 
-Complete and sign the editable declaration in [CP3](checkpoints/CP3-working-system.md). Do not fill in another person's identity or claim unverified contributions. Add course-permitted external sources or assistance according to the institution's policy.
+I, **Chritopher Youssef**, student number **300197431**, declare that this is my individual COMP 371 project. Complete the accurate personal-work and course-required assistance disclosures in the final-stage declaration in [CP3](checkpoints/CP3-working-system.md) before submission.
