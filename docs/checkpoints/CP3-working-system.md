@@ -1,57 +1,49 @@
-# Checkpoint 3 — Working System and Readiness Review
+# Study Room Reservation System — CP3: Integrated Final Stage
 
-> Editable final checkpoint template. Replace every `[FILL IN: ...]` item with verified evidence and personal/course details. Do not invent a demo URL or contribution attribution.
+**Author:** Chritopher Youssef
 
-## Project and submission details
+**Student number:** 300197431
 
-- **Project:** Study Room Reservation System
-- **Student / ID:** [FILL IN: full name / student ID]
-- **Course / section:** [FILL IN]
-- **Instructor:** [FILL IN]
-- **Submission date:** [FILL IN]
-- **Repository URL:** https://github.com/Frayplayer/COMP-371-Project
-- **Demo video URL:** [FILL IN: URL, or write "Not provided"]
+**Repository:** https://github.com/Frayplayer/COMP-371-Project
 
-## Implemented system
+**Stage:** CP3 — implementation, integration, and final readiness
 
-The delivered application has four user-facing capabilities: browse and search availability, reserve a room, view/cancel reservations, and check in. MongoDB persists rooms and reservation lifecycle state. Booking policy enforces future starts, a maximum four-hour duration, at most three active reservations per student, and rejection of overlapping active bookings. Check-in is accepted within the 15-minute window around start.
+> **Carry-forward instruction:** CP3 completes the single project documentation set begun in CP1. Preserve the CP1 problem/scope baseline and the CP2 requirement/design baseline; record implementation evidence and any deviations here. The consolidated `docs/PROJECT-DOCUMENTATION.md` is the final assembled and refined document from CP1 through CP3, not a fourth report. CP1–CP3 remain editable stage snapshots for showing progression.
 
-## Verification record
+## Carried-forward baseline
 
-Fill in from the actual submission environment:
+The final system retains CP1's four capabilities (room discovery/availability, reservation creation, viewing/cancellation, check-in), Java 21/Maven, MongoDB persistence through a repository boundary, and console interface. It implements CP2's requirements: future starts, positive durations up to four hours, no overlapping active reservations, at most three active reservations per student, and check-in within the 15-minute window.
 
-| Check | Command / evidence | Result |
-|---|---|---|
-| JDK version | `java -version` | [FILL IN] |
-| Maven version | `mvn -version` | [FILL IN] |
-| Automated tests | `mvn clean test` | [FILL IN: pass count / failure details] |
-| Package build | `mvn package` | [FILL IN] |
-| MongoDB interactive smoke test | [FILL IN: environment and observed result] | [FILL IN] |
+## Integrated system and design
 
-Tests use a memory repository; live persistence must be separately verified against a configured MongoDB server.
+`Main` connects the console UI to `StudyRoomService`; `ReservationPolicy`/`StandardReservationPolicy` apply booking rules; `Reservation` and its State objects enforce lifecycle operations; `StudyRoomRepository` separates application logic from `MongoStudyRoomRepository`. The consolidated final document contains the carried-forward requirements, use cases, UML models, architecture, design decision record, MongoDB model/configuration, and requirement-to-test traceability.
 
-## Setup and operational readiness
+## Verification and readiness evidence
 
-Follow the repository-root README. Configure `MONGODB_URI` and optionally `MONGODB_DATABASE` in the process environment; do not place secrets in the repository.
+| Check | Verified result |
+|---|---|
+| JDK used in this environment | Java 22; Maven compilation is configured with Java release 21. |
+| Maven used for verification | Maven 3.9.9. |
+| `mvn clean test package` | BUILD SUCCESS; 8 tests, 0 failures, 0 errors, 0 skipped. |
+| MongoDB interactive smoke test | Not run: no `mongod` executable/service and `localhost:27017` is unreachable in the verification environment. |
+| ZIP integrity/content | Valid archive; includes source, tests, README, Maven configuration, final docs, and editable/PDF CP1–CP3; excludes generated build output and secrets. |
 
-- **MongoDB mode:** [FILL IN: local MongoDB or Atlas]
-- **Local MongoDB URI:** [FILL IN: local URI, or "Not used"]
-- **Atlas connection:** [FILL IN: configured securely; never include credentials or the URI]
+These are environment-specific checks. Repeat with JDK 21 and a reachable local/Atlas MongoDB before demonstrating live persistence. Set MongoDB configuration in the local process environment or secret manager; never enter credential-bearing values into this document or archive.
 
-The command-line date/time parser uses the local timezone. Known limitations: student IDs are not authenticated, room records are sample seed data, and this prototype does not implement administrator operations, notifications, or booking edits.
+## Deviations and remaining readiness items
 
-## Design, requirements, and traceability
-
-Review the architecture, UML, decision record, and requirement-to-test mapping in [Project Documentation](../PROJECT-DOCUMENTATION.md). Record any final deviations from the CP2 baseline here: [FILL IN].
+- CP1 and CP2 scope and technology choices were retained; rule assumptions were refined into CP2 acceptance requirements and implemented as stated.
+- Live MongoDB integration has not been demonstrated; this is an environment limitation, not a claim of a passing database smoke test.
+- User-supplied local/Atlas connection values must remain private and are intentionally not included.
+- Demo video is not included or claimed: [FILL IN: demo URL if recorded and permitted, otherwise "Not provided"].
 
 ## Individual contribution declaration
 
-> I, **[FILL IN: full name]**, completed this project individually. The work I personally completed includes **[FILL IN: specific design, implementation, tests, and documentation contributions]**. Any external resources or assistance permitted by course policy are disclosed here: **[FILL IN: citations/assistance, or "None"]**. I confirm this declaration is accurate and follows the course academic-integrity requirements.
+I, **Chritopher Youssef**, student number **300197431**, declare that this is my individual COMP 371 project. My personal contribution details and any course-required disclosure of permitted outside assistance should be completed here before submission:
 
-**Signature / date:** [FILL IN]
+- **Work personally completed:** [FILL IN: describe your own work accurately.]
+- **Permitted outside sources/assistance to disclose:** [FILL IN: disclose as required by course policy.]
 
-## Final reflection
+## Final stage closeout
 
-- Most important design decision and reason: [FILL IN]
-- Most useful test / defect found: [FILL IN]
-- Remaining limitation or next improvement: [FILL IN]
+The CP1 proposal and CP2 requirements/design have been carried forward into the consolidated final documentation and checked against the implemented system. The stage Markdown files and their PDF exports preserve that progression; `docs/documentation.pdf` is the final consolidated artifact.

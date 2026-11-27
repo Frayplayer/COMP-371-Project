@@ -1,52 +1,57 @@
-# Checkpoint 1 — Proposal
+# Study Room Reservation System — CP1: Proposal Baseline
 
-> Editable proposal template for the Study Room Reservation System. Replace every `[FILL IN: ...]` item before submission. Do not claim features that are not present in the final build.
+**Author:** Chritopher Youssef
 
-## Project and author
+**Student number:** 300197431
 
-- **Project title:** Study Room Reservation System
-- **Student name:** [FILL IN: full name]
-- **Student ID:** [FILL IN: student ID]
-- **Course / section:** [FILL IN: COMP 371 section]
-- **Instructor:** [FILL IN: instructor]
-- **Date / term:** [FILL IN: date and term]
-- **Repository URL:** https://github.com/Frayplayer/COMP-371-Project
+**Repository:** https://github.com/Frayplayer/COMP-371-Project
+
+**Stage:** CP1 — initial scope and proposal baseline
+
+> **Carry-forward instruction:** CP1 is the opening stage of the final project document, not a separate report. CP2 refines this problem, scope, assumptions, and design direction into requirements and architecture; CP3 records the integrated implementation and final readiness. Preserve the CP1 baseline as context and record material refinements in the later stages.
 
 ## Problem and motivation
 
 Students need a reliable way to discover suitable study rooms and avoid arriving to find a room occupied. A reservation workflow should expose room availability, reject conflicting bookings, and make reservation lifecycle rules visible.
 
-## Proposed solution
+## Proposed solution and intended users
 
-Build an individual Java 21 console application backed by MongoDB. A student supplies a student ID, lists rooms, searches availability for a time interval, creates a reservation, views or cancels their bookings, and checks in close to the reservation start.
+Build an individual Java 21 console application backed by MongoDB. A student supplies a student ID as an identity label, lists rooms, searches availability for a time interval, creates a reservation, views or cancels their bookings, and checks in close to the reservation start. This prototype does not authenticate student IDs.
 
-## Scope and success criteria
+## Initial scope
 
-The four capabilities are room discovery/availability, booking, reservation viewing/cancellation, and check-in. The system will enforce future start times, positive durations no longer than four hours, no overlapping active bookings per room, a three-active-reservation limit per student, and a 15-minute check-in window.
+The proposal groups the intended experience into four user-facing capabilities:
 
-Success means the project builds with Maven, its automated tests cover at least three distinct observable behaviors without requiring MongoDB, and an operator can run the console with a separately configured MongoDB instance.
+1. Browse rooms and find availability for a proposed interval.
+2. Reserve an available room.
+3. View and cancel reservations associated with the entered student ID.
+4. Check in to a reservation near its scheduled start.
 
-## Proposed technology and design
+Initial rule assumptions are future start, positive duration no longer than four hours, no overlapping active reservations per room, a maximum of three active reservations per student, and a 15-minute check-in window on either side of start. CP2 turns these assumptions into explicit acceptance requirements and validates them against the design.
 
-- Java 21; Maven; JUnit 5.
-- MongoDB persistence accessed only through `StudyRoomRepository`.
-- Repository abstraction for persistence; Strategy pattern for booking policy; State pattern for reservation lifecycle.
-- Console UI to keep the project focused on core modeling and rules.
+## Proposed technology and design direction
 
-## Risks and assumptions
+- Java 21 and Maven; JUnit 5 for automated tests.
+- MongoDB persistence accessed only through a `StudyRoomRepository` abstraction.
+- Repository abstraction for persistence, Strategy for the booking policy, and State for reservation lifecycle transitions.
+- Console UI to focus the individual-project scope on domain rules, persistence, and testable workflows.
 
-- MongoDB must be available for interactive use; tests use an in-memory repository.
-- Student ID is a label, not a credential. Authentication, payments, admin room management, and notifications are out of scope.
-- Times are interpreted in the host machine's local time zone by the CLI and stored as instants.
-- [FILL IN: additional course-specific requirement/risk, if applicable]
+## Initial success criteria
 
-## Schedule / checkpoint plan
+- Build and run using the documented Java/Maven setup.
+- Exercise the core workflows through a clear console interface.
+- Cover at least three distinct behaviors with automated tests that do not require MongoDB.
+- Run interactive persistence against a separately configured MongoDB instance.
 
-- **CP1:** agree on scope, proposed use cases, technology, and risks.
-- **CP2:** finalize requirements, UML, architecture, repository contract, and design-pattern rationale.
-- **CP3:** demonstrate integrated behavior, tests, setup readiness, known limitations, and contribution declaration.
+## Initial assumptions and boundaries
 
-## Approval / feedback
+- MongoDB is available for interactive use; unit tests use an in-memory repository.
+- Student ID is a label, not a credential.
+- Times are entered in the host machine's local time zone and stored as instants.
+- Authentication, payments, administrative room management, notifications, and booking edits are outside the proposed scope.
 
-- **Instructor feedback:** [FILL IN]
-- **Changes agreed:** [FILL IN]
+## CP1 handoff into CP2
+
+**Baseline carried forward:** the four capabilities, proposed stack, repository boundary, Strategy/State design direction, and rule assumptions above.
+
+**Refinement expected in CP2:** assign requirement IDs and acceptance evidence; detail use cases, domain/class relationships, repository responsibilities, architecture, pattern rationale, and integration status. If implementation evidence changes a proposal assumption, record the change rather than silently replacing the baseline.

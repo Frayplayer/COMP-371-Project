@@ -4,6 +4,8 @@ An individual COMP 371 course project: a Java 21 console application for discove
 
 **Project repository:** https://github.com/Frayplayer/COMP-371-Project
 
+**Author:** Chritopher Youssef — **Student number:** 300197431
+
 > **Course spec note:** the attachment/pasted specification was not present in the repository or this session's Library when implementation began. This project follows the concrete scope relayed with the assignment (Java 21, Maven, MongoDB/repository abstraction, design patterns, tests, checkpoint templates, documentation, and individual contribution declaration). Reconcile any additional course-specific rubric details before submission.
 
 ## Requirements and features
@@ -72,4 +74,4 @@ The Repository abstraction isolates persistence. `StandardReservationPolicy` is 
 
 ## Individual contribution declaration
 
-Complete the declaration in [CP3](docs/checkpoints/CP3-working-system.md) and the project documentation before submission. Personal identity, course section, instructor, and demo URL are intentionally left as placeholders.
+Complete the personal-work and course-required assistance disclosure in [CP3](docs/checkpoints/CP3-working-system.md) before submission. Do not include private MongoDB credentials. The demo video is not included.
