@@ -6,7 +6,7 @@ An individual COMP 371 course project: a Java 21 console application for discove
 
 **Author:** Chritopher Youssef — **Student number:** 300197431
 
-> **Course spec note:** the attachment/pasted specification was not present in the repository or this session's Library when implementation began. This project follows the concrete scope relayed with the assignment (Java 21, Maven, MongoDB/repository abstraction, design patterns, tests, checkpoint templates, documentation, and individual contribution declaration). Reconcile any additional course-specific rubric details before submission.
+> **Course spec note:** the attachment/pasted specification was not present in the repository or this session's Library when implementation began. This project follows the concrete scope relayed with the assignment (Java 21, Maven, MongoDB/repository abstraction, design patterns, tests, checkpoint templates, and documentation). Reconcile any additional course-specific rubric details before submission.
 
 ## Requirements and features
 
@@ -73,6 +73,4 @@ docs/
 
 The Repository abstraction isolates persistence. `StandardReservationPolicy` is a Strategy for variable booking rules, and the reservation lifecycle is modeled with the State pattern (`RESERVED`, `CHECKED_IN`, `CANCELLED`, `COMPLETED`). See [project documentation](docs/PROJECT-DOCUMENTATION.md) for diagrams, decisions, and requirement-to-test traceability.
 
-## Individual contribution declaration
-
-Complete the personal-work and course-required assistance disclosure in [CP3](docs/checkpoints/CP3-working-system.md) before submission. Do not include private MongoDB credentials. The demo video is not included.
+The demo video is not included. Do not include private MongoDB credentials in submitted files.

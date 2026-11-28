@@ -37,13 +37,6 @@ These are environment-specific checks. Repeat with JDK 21 and a reachable local/
 - User-supplied local/Atlas connection values must remain private and are intentionally not included.
 - Demo video is not included or claimed: [FILL IN: demo URL if recorded and permitted, otherwise "Not provided"].
 
-## Individual contribution declaration
-
-I, **Chritopher Youssef**, student number **300197431**, declare that this is my individual COMP 371 project. My personal contribution details and any course-required disclosure of permitted outside assistance should be completed here before submission:
-
-- **Work personally completed:** [FILL IN: describe your own work accurately.]
-- **Permitted outside sources/assistance to disclose:** [FILL IN: disclose as required by course policy.]
-
 ## Final stage closeout
 
 The CP1 proposal and CP2 requirements/design have been carried forward into the consolidated final documentation and checked against the implemented system. The stage Markdown files and their PDF exports preserve that progression; `docs/documentation.pdf` is the final consolidated artifact.
