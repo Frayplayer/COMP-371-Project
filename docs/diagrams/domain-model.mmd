@@ -1,0 +1,33 @@
+classDiagram
+    class Student {
+      studentId
+    }
+    class Room {
+      roomId
+      name
+      capacity
+      features
+    }
+    class Reservation {
+      reservationId
+      start
+      end
+      status
+    }
+    class ReservationState {
+      RESERVED
+      CHECKED_IN
+      CANCELLED
+      COMPLETED
+    }
+    class ReservationPolicy {
+      future start
+      <= 4 hours
+      <= 3 active per student
+    }
+
+    Student "1" --> "0..*" Reservation : books by studentId
+    Room "1" --> "0..*" Reservation : reserved roomId
+    Reservation --> ReservationState : lifecycle
+    ReservationPolicy ..> Student : limits
+    ReservationPolicy ..> Reservation : validates

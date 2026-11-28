@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="920" viewBox="0 0 1280 920" role="img">
+<title>Reservation creation sequence</title>
+<desc>Student submits booking to console. Service checks room, student policy, active overlaps, and then saves through repository to MongoDB.</desc>
+<defs><marker id="arrow" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0 0 L10 4 L0 8 z" fill="#506579"/></marker><marker id="blueArrow" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0 0 L10 4 L0 8 z" fill="#245b83"/></marker></defs>
+<rect width="100%" height="100%" fill="white"/>
+<text x="30" y="40" font-family="Arial,sans-serif" font-size="24" font-weight="bold" fill="#16324f" text-anchor="start">Reservation creation sequence</text>
+<rect x="18" y="65" width="164" height="48" rx="8" fill="#f4f7fa" stroke="#245b83" stroke-width="2"/>
+<text x="100" y="95" font-family="Arial,sans-serif" font-size="14" font-weight="bold" fill="#16324f" text-anchor="middle">Student</text>
+<path d="M100 113 V870" stroke="#9aaaba" stroke-width="2" stroke-dasharray="7 6"/>
+<rect x="228" y="65" width="164" height="48" rx="8" fill="#f4f7fa" stroke="#245b83" stroke-width="2"/>
+<text x="310" y="95" font-family="Arial,sans-serif" font-size="14" font-weight="bold" fill="#16324f" text-anchor="middle">Main console</text>
+<path d="M310 113 V870" stroke="#9aaaba" stroke-width="2" stroke-dasharray="7 6"/>
+<rect x="438" y="65" width="164" height="48" rx="8" fill="#f4f7fa" stroke="#245b83" stroke-width="2"/>
+<text x="520" y="95" font-family="Arial,sans-serif" font-size="14" font-weight="bold" fill="#16324f" text-anchor="middle">StudyRoomService</text>
+<path d="M520 113 V870" stroke="#9aaaba" stroke-width="2" stroke-dasharray="7 6"/>
+<rect x="648" y="65" width="164" height="48" rx="8" fill="#f4f7fa" stroke="#245b83" stroke-width="2"/>
+<text x="730" y="95" font-family="Arial,sans-serif" font-size="14" font-weight="bold" fill="#16324f" text-anchor="middle">ReservationPolicy</text>
+<path d="M730 113 V870" stroke="#9aaaba" stroke-width="2" stroke-dasharray="7 6"/>
+<rect x="858" y="65" width="164" height="48" rx="8" fill="#f4f7fa" stroke="#245b83" stroke-width="2"/>
+<text x="940" y="95" font-family="Arial,sans-serif" font-size="14" font-weight="bold" fill="#16324f" text-anchor="middle">StudyRoomRepository</text>
+<path d="M940 113 V870" stroke="#9aaaba" stroke-width="2" stroke-dasharray="7 6"/>
+<rect x="1078" y="65" width="164" height="48" rx="8" fill="#f4f7fa" stroke="#245b83" stroke-width="2"/>
+<text x="1160" y="95" font-family="Arial,sans-serif" font-size="14" font-weight="bold" fill="#16324f" text-anchor="middle">MongoDB</text>
+<path d="M1160 113 V870" stroke="#9aaaba" stroke-width="2" stroke-dasharray="7 6"/>
+<path d="M100 150 H310" stroke="#245b83" stroke-width="2" fill="none" marker-end="url(#blueArrow)"/>
+<text x="205.0" y="143" font-family="Arial,sans-serif" font-size="12" font-weight="normal" fill="#245b83" text-anchor="middle">choose room and time</text>
+<path d="M310 190 H520" stroke="#245b83" stroke-width="2" fill="none" marker-end="url(#blueArrow)"/>
+<text x="415.0" y="183" font-family="Arial,sans-serif" font-size="12" font-weight="normal" fill="#245b83" text-anchor="middle">reserve(studentId, roomId, start, end)</text>
+<path d="M520 230 H940" stroke="#245b83" stroke-width="2" fill="none" marker-end="url(#blueArrow)"/>
+<text x="730.0" y="223" font-family="Arial,sans-serif" font-size="12" font-weight="normal" fill="#245b83" text-anchor="middle">findRoomById(roomId)</text>
+<path d="M940 270 H1160" stroke="#245b83" stroke-width="2" fill="none" marker-end="url(#blueArrow)"/>
+<text x="1050.0" y="263" font-family="Arial,sans-serif" font-size="12" font-weight="normal" fill="#245b83" text-anchor="middle">read room</text>
+<path d="M1160 310 H940" stroke="#506579" stroke-width="2" fill="none" stroke-dasharray="7 5" marker-end="url(#arrow)"/>
+<text x="1050.0" y="303" font-family="Arial,sans-serif" font-size="12" font-weight="normal" fill="#506579" text-anchor="middle">Room document</text>
+<path d="M940 350 H520" stroke="#506579" stroke-width="2" fill="none" stroke-dasharray="7 5" marker-end="url(#arrow)"/>
+<text x="730.0" y="343" font-family="Arial,sans-serif" font-size="12" font-weight="normal" fill="#506579" text-anchor="middle">Room</text>
+<path d="M520 390 H940" stroke="#245b83" stroke-width="2" fill="none" marker-end="url(#blueArrow)"/>
+<text x="730.0" y="383" font-family="Arial,sans-serif" font-size="12" font-weight="normal" fill="#245b83" text-anchor="middle">findReservationsByStudent(studentId)</text>
+<path d="M940 430 H1160" stroke="#245b83" stroke-width="2" fill="none" marker-end="url(#blueArrow)"/>
+<text x="1050.0" y="423" font-family="Arial,sans-serif" font-size="12" font-weight="normal" fill="#245b83" text-anchor="middle">read reservations</text>
+<path d="M1160 470 H940" stroke="#506579" stroke-width="2" fill="none" stroke-dasharray="7 5" marker-end="url(#arrow)"/>
+<text x="1050.0" y="463" font-family="Arial,sans-serif" font-size="12" font-weight="normal" fill="#506579" text-anchor="middle">reservation documents</text>
+<path d="M940 510 H520" stroke="#506579" stroke-width="2" fill="none" stroke-dasharray="7 5" marker-end="url(#arrow)"/>
+<text x="730.0" y="503" font-family="Arial,sans-serif" font-size="12" font-weight="normal" fill="#506579" text-anchor="middle">student reservations</text>
+<path d="M520 550 H730" stroke="#245b83" stroke-width="2" fill="none" marker-end="url(#blueArrow)"/>
+<text x="625.0" y="543" font-family="Arial,sans-serif" font-size="12" font-weight="normal" fill="#245b83" text-anchor="middle">validate time and active limit</text>
+<path d="M730 590 H520" stroke="#506579" stroke-width="2" fill="none" stroke-dasharray="7 5" marker-end="url(#arrow)"/>
+<text x="625.0" y="583" font-family="Arial,sans-serif" font-size="12" font-weight="normal" fill="#506579" text-anchor="middle">accepted or rule error</text>
+<path d="M520 630 H940" stroke="#245b83" stroke-width="2" fill="none" marker-end="url(#blueArrow)"/>
+<text x="730.0" y="623" font-family="Arial,sans-serif" font-size="12" font-weight="normal" fill="#245b83" text-anchor="middle">findOverlappingReservations(...)</text>
+<path d="M940 670 H1160" stroke="#245b83" stroke-width="2" fill="none" marker-end="url(#blueArrow)"/>
+<text x="1050.0" y="663" font-family="Arial,sans-serif" font-size="12" font-weight="normal" fill="#245b83" text-anchor="middle">query active overlaps</text>
+<path d="M1160 710 H940" stroke="#506579" stroke-width="2" fill="none" stroke-dasharray="7 5" marker-end="url(#arrow)"/>
+<text x="1050.0" y="703" font-family="Arial,sans-serif" font-size="12" font-weight="normal" fill="#506579" text-anchor="middle">conflict results</text>
+<path d="M940 750 H520" stroke="#506579" stroke-width="2" fill="none" stroke-dasharray="7 5" marker-end="url(#arrow)"/>
+<text x="730.0" y="743" font-family="Arial,sans-serif" font-size="12" font-weight="normal" fill="#506579" text-anchor="middle">no conflicts</text>
+<path d="M520 790 H940" stroke="#245b83" stroke-width="2" fill="none" marker-end="url(#blueArrow)"/>
+<text x="730.0" y="783" font-family="Arial,sans-serif" font-size="12" font-weight="normal" fill="#245b83" text-anchor="middle">saveReservation(reservation)</text>
+<path d="M940 830 H1160" stroke="#245b83" stroke-width="2" fill="none" marker-end="url(#blueArrow)"/>
+<text x="1050.0" y="823" font-family="Arial,sans-serif" font-size="12" font-weight="normal" fill="#245b83" text-anchor="middle">upsert document</text>
+<path d="M1160 870 H940" stroke="#506579" stroke-width="2" fill="none" stroke-dasharray="7 5" marker-end="url(#arrow)"/>
+<text x="1050.0" y="863" font-family="Arial,sans-serif" font-size="12" font-weight="normal" fill="#506579" text-anchor="middle">persisted</text>
+</svg>

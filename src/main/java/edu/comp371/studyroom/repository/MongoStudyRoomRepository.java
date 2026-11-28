@@ -60,6 +60,7 @@ public final class MongoStudyRoomRepository implements StudyRoomRepository {
     @Override
     public List<Reservation> findOverlappingReservations(String roomId, Instant start, Instant end) {
         List<Reservation> result = new ArrayList<>();
+        // Strict inequalities allow back-to-back bookings; only active reservations occupy the slot.
         var filter = Filters.and(
                 Filters.eq("roomId", roomId),
                 Filters.in("status", ReservationStatus.RESERVED.name(), ReservationStatus.CHECKED_IN.name()),

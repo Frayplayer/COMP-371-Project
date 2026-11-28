@@ -1,0 +1,20 @@
+flowchart TD
+    A([Start: student chooses room and time]) --> B[Validate future start and duration]
+    B --> C{Valid time slot?}
+    C -- No --> X[Show validation error]
+    X --> Z([End])
+    C -- Yes --> D[Load room and student's reservations]
+    D --> E{Room exists?}
+    E -- No --> Y[Show unknown room]
+    Y --> Z
+    E -- Yes --> F[Apply active booking limit]
+    F --> G{Student limit passed?}
+    G -- No --> U[Show active reservation limit]
+    U --> Z
+    G -- Yes --> H[Query active room overlaps]
+    H --> I{Conflict found?}
+    I -- Yes --> V[Show unavailable time slot]
+    V --> Z
+    I -- No --> J[Save RESERVED reservation]
+    J --> K[Display reservation ID]
+    K --> Z

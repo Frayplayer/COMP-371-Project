@@ -4,6 +4,7 @@ import java.time.Duration;
 import java.time.Instant;
 
 public final class ReservationStates {
+    // These shared state objects are safe because they are stateless; reservation data stays in Reservation.
     private static final ReservationState RESERVED = new Reserved();
     private static final ReservationState CHECKED_IN = new CheckedIn();
     private static final ReservationState CANCELLED = new Cancelled();

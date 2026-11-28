@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="650" viewBox="0 0 1200 650" role="img">
+<title>Study Room Reservation domain model</title>
+<desc>Students make reservations for rooms. Each reservation has a lifecycle state. A reservation policy validates student and time limits.</desc>
+<defs><marker id="arrow" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0 0 L10 4 L0 8 z" fill="#506579"/></marker><marker id="blueArrow" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0 0 L10 4 L0 8 z" fill="#245b83"/></marker></defs>
+<rect width="100%" height="100%" fill="white"/>
+<text x="40" y="42" font-family="Arial,sans-serif" font-size="25" font-weight="bold" fill="#16324f" text-anchor="start">Domain model</text>
+<path d="M340 170 L445 170" fill="none" stroke="#506579" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="392.5" y="162.0" font-family="Arial,sans-serif" font-size="12" font-weight="normal" fill="#506579" text-anchor="middle">1 : 0..*</text>
+<path d="M790 170 L875 170" fill="none" stroke="#506579" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="832.5" y="162.0" font-family="Arial,sans-serif" font-size="12" font-weight="normal" fill="#506579" text-anchor="middle">0..* : 1</text>
+<path d="M615 280 L615 390" fill="none" stroke="#506579" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="615.0" y="327.0" font-family="Arial,sans-serif" font-size="12" font-weight="normal" fill="#506579" text-anchor="middle">lifecycle</text>
+<path d="M325 455 L460 240" fill="none" stroke="#245b83" stroke-width="2" stroke-dasharray="7 5" marker-end="url(#blueArrow)"/>
+<text x="392.5" y="339.5" font-family="Arial,sans-serif" font-size="12" font-weight="normal" fill="#245b83" text-anchor="middle">validates rules</text>
+<rect x="45" y="95" width="295" height="175" rx="10" fill="#f4f7fa" stroke="#245b83" stroke-width="2"/>
+<path d="M45 133 H340" stroke="#245b83" stroke-width="2"/>
+<text x="57" y="121" font-family="Arial,sans-serif" font-size="17" font-weight="bold" fill="#16324f" text-anchor="start">Student</text>
+<text x="57" y="159" font-family="Arial,sans-serif" font-size="14" font-weight="normal" fill="#506579" text-anchor="start">studentId: String</text>
+<rect x="445" y="80" width="345" height="210" rx="10" fill="#f4f7fa" stroke="#245b83" stroke-width="2"/>
+<path d="M445 118 H790" stroke="#245b83" stroke-width="2"/>
+<text x="457" y="106" font-family="Arial,sans-serif" font-size="17" font-weight="bold" fill="#16324f" text-anchor="start">Reservation</text>
+<text x="457" y="144" font-family="Arial,sans-serif" font-size="14" font-weight="normal" fill="#506579" text-anchor="start">reservationId: String</text>
+<text x="457" y="167" font-family="Arial,sans-serif" font-size="14" font-weight="normal" fill="#506579" text-anchor="start">start / end: Instant</text>
+<text x="457" y="190" font-family="Arial,sans-serif" font-size="14" font-weight="normal" fill="#506579" text-anchor="start">status: ReservationStatus</text>
+<text x="457" y="213" font-family="Arial,sans-serif" font-size="14" font-weight="normal" fill="#506579" text-anchor="start">studentId, roomId: String</text>
+<rect x="875" y="95" width="280" height="175" rx="10" fill="#f4f7fa" stroke="#245b83" stroke-width="2"/>
+<path d="M875 133 H1155" stroke="#245b83" stroke-width="2"/>
+<text x="887" y="121" font-family="Arial,sans-serif" font-size="17" font-weight="bold" fill="#16324f" text-anchor="start">Room</text>
+<text x="887" y="159" font-family="Arial,sans-serif" font-size="14" font-weight="normal" fill="#506579" text-anchor="start">id: String</text>
+<text x="887" y="182" font-family="Arial,sans-serif" font-size="14" font-weight="normal" fill="#506579" text-anchor="start">name, capacity</text>
+<text x="887" y="205" font-family="Arial,sans-serif" font-size="14" font-weight="normal" fill="#506579" text-anchor="start">features: List&lt;String&gt;</text>
+<rect x="460" y="390" width="310" height="140" rx="10" fill="#fff7e6" stroke="#245b83" stroke-width="2"/>
+<path d="M460 428 H770" stroke="#245b83" stroke-width="2"/>
+<text x="472" y="416" font-family="Arial,sans-serif" font-size="17" font-weight="bold" fill="#16324f" text-anchor="start">ReservationState</text>
+<text x="472" y="454" font-family="Arial,sans-serif" font-size="14" font-weight="normal" fill="#506579" text-anchor="start">RESERVED | CHECKED_IN</text>
+<text x="472" y="477" font-family="Arial,sans-serif" font-size="14" font-weight="normal" fill="#506579" text-anchor="start">CANCELLED | COMPLETED</text>
+<rect x="45" y="390" width="295" height="145" rx="10" fill="#eaf5ee" stroke="#245b83" stroke-width="2"/>
+<path d="M45 428 H340" stroke="#245b83" stroke-width="2"/>
+<text x="57" y="416" font-family="Arial,sans-serif" font-size="17" font-weight="bold" fill="#16324f" text-anchor="start">ReservationPolicy</text>
+<text x="57" y="454" font-family="Arial,sans-serif" font-size="14" font-weight="normal" fill="#506579" text-anchor="start">future start; duration &lt;= 4h</text>
+<text x="57" y="477" font-family="Arial,sans-serif" font-size="14" font-weight="normal" fill="#506579" text-anchor="start">max 3 active per student</text>
+<text x="45" y="600" font-family="Arial,sans-serif" font-size="14" font-weight="normal" fill="#506579" text-anchor="start">Each student may have 0..* reservations; each reservation belongs to one student and one room. Student ID is not authentication.</text>
+</svg>

@@ -1,0 +1,29 @@
+sequenceDiagram
+    actor Student
+    participant Console as Main console
+    participant Service as StudyRoomService
+    participant Policy as StandardReservationPolicy
+    participant Repo as StudyRoomRepository
+    participant Mongo as MongoDB
+    Student->>Console: choose room and time
+    Console->>Service: reserve(studentId, roomId, start, end)
+    Service->>Repo: findRoomById(roomId)
+    Repo->>Mongo: read room
+    Mongo-->>Repo: room document
+    Repo-->>Service: Room
+    Service->>Repo: findReservationsByStudent(studentId)
+    Repo->>Mongo: read student's reservations
+    Mongo-->>Repo: reservation documents
+    Repo-->>Service: reservations
+    Service->>Policy: validate time and student limits
+    Policy-->>Service: accepted or rule violation
+    Service->>Repo: findOverlappingReservations(roomId, start, end)
+    Repo->>Mongo: query active overlaps
+    Mongo-->>Repo: conflict results
+    Repo-->>Service: no conflicts
+    Service->>Repo: saveReservation(new reservation)
+    Repo->>Mongo: upsert reservation document
+    Mongo-->>Repo: persisted
+    Repo-->>Service: saved
+    Service-->>Console: RESERVED reservation
+    Console-->>Student: show reservation ID and status

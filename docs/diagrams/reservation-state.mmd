@@ -1,0 +1,11 @@
+stateDiagram-v2
+    [*] --> RESERVED: create valid booking
+    RESERVED --> CHECKED_IN: check in within +/- 15 minutes
+    RESERVED --> CANCELLED: cancel
+    CHECKED_IN --> [*]: no further operation in this release
+    CANCELLED --> [*]
+    COMPLETED --> [*]
+    note right of COMPLETED
+      Persisted lifecycle value only.
+      No completion action is implemented.
+    end note
