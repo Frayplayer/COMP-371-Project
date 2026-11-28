@@ -8,6 +8,7 @@ import java.time.Instant;
 import java.util.List;
 
 public final class StandardReservationPolicy implements ReservationPolicy {
+    // Keep booking limits in the policy strategy so alternate policies can replace them independently.
     private static final Duration MAX_DURATION = Duration.ofHours(4);
     private static final int MAX_ACTIVE_RESERVATIONS = 3;
 

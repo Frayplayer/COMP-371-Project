@@ -74,7 +74,15 @@ Students use the console application to browse study rooms, check availability f
 - **ReservationState** — state-specific operations that determine legal transitions.
 - **ReservationPolicy** — a replaceable policy for time and student booking limits.
 
+![Rendered domain model](diagrams/domain-model.svg)
+
+Diagram source: [domain-model.mmd](diagrams/domain-model.mmd).
+
 ## 5. Design class diagram
+
+![Rendered design class diagram](diagrams/design-class-diagram.svg)
+
+Diagram source: [design-class-diagram.mmd](diagrams/design-class-diagram.mmd).
 
 ```mermaid
 classDiagram
@@ -159,6 +167,10 @@ classDiagram
 
 ## 6. Booking sequence
 
+![Rendered booking sequence](diagrams/booking-sequence.svg)
+
+Diagram source: [booking-sequence.mmd](diagrams/booking-sequence.mmd).
+
 ```mermaid
 sequenceDiagram
     actor Student
@@ -193,19 +205,32 @@ sequenceDiagram
 
 ## 7. Reservation state model
 
+![Rendered reservation lifecycle state diagram](diagrams/reservation-state.svg)
+
+Diagram source: [reservation-state.mmd](diagrams/reservation-state.mmd).
+
 ```mermaid
 stateDiagram-v2
     [*] --> RESERVED: create valid booking
     RESERVED --> CHECKED_IN: check in within +/- 15 minutes
     RESERVED --> CANCELLED: cancel
-    CHECKED_IN --> COMPLETED: future extension only (not implemented)
     CANCELLED --> [*]
     COMPLETED --> [*]
 ```
 
-`COMPLETED` is represented for the lifecycle model and persistence vocabulary, but this console release has no automatic completion job or completion command. It is not created by current use cases.
+`COMPLETED` is represented in the persistence vocabulary, but this console release has no transition to that state, automatic completion job, or completion command.
 
-## 8. Architecture and package view
+## 8. Reservation activity workflow
+
+![Rendered room reservation activity diagram](diagrams/booking-activity.svg)
+
+Diagram source: [booking-activity.mmd](diagrams/booking-activity.mmd). This workflow covers the time-slot, room, student-limit, and room-conflict decisions before a reservation is saved.
+
+## 9. Architecture and package view
+
+![Rendered package architecture](diagrams/package-architecture.svg)
+
+Diagram source: [package-architecture.mmd](diagrams/package-architecture.mmd).
 
 ```mermaid
 flowchart LR
@@ -240,7 +265,7 @@ flowchart LR
 
 The application depends on repository and policy interfaces. Only the MongoDB adapter imports the driver; the test suite uses a small in-memory repository implementation of the same contract.
 
-## 9. Design decision record
+## 10. Design decision record
 
 ### DDR-1 — Use a console interface
 
@@ -261,7 +286,7 @@ The application depends on repository and policy interfaces. Only the MongoDB ad
 - **Reason:** booking limits may change independently from the use-case service, while lifecycle transition validity belongs with the current reservation state.
 - **Trade-off:** additional types vs. keeping rules centralized and transitions explicit.
 
-## 10. Repository and MongoDB model
+## 11. Repository and MongoDB model
 
 Database default: `study_room_reservation`. Collections:
 
@@ -270,7 +295,7 @@ Database default: `study_room_reservation`. Collections:
 
 Configuration uses `MONGODB_URI` (default `mongodb://localhost:27017`) and `MONGODB_DATABASE` (default `study_room_reservation`). Do not check secrets into source control. For interactive use, MongoDB must be reachable at startup.
 
-## 11. Requirement-to-design-to-test traceability
+## 12. Requirement-to-design-to-test traceability
 
 | Requirement | Design / implementation | Verification |
 |---|---|---|
@@ -285,12 +310,12 @@ Configuration uses `MONGODB_URI` (default `mongodb://localhost:27017`) and `MONG
 | NFR-3 no MongoDB needed by unit tests | test-only in-memory repository | JUnit tests run without database. |
 | NFR-4 secret-safe configuration | environment variables, no default credentials | README setup review. |
 
-## 12. Verification and known limitations
+## 13. Verification and known limitations
 
 Final local verification used Java 22 and Maven 3.9.9; `pom.xml` targets Java release 21. `mvn clean test package` completed successfully with 8 tests, 0 failures, 0 errors, and 0 skipped. The automated tests use an in-memory repository and do not prove live MongoDB integration. A live interactive smoke test was not run: no `mongod` executable/service was available and `localhost:27017` was unreachable. For an interactive smoke test, configure a reachable local or Atlas MongoDB instance and run `mvn exec:java`.
 
 Known limitations: student IDs are unauthenticated; seed room metadata is fixed in source; concurrency races between availability check and save are not prevented with a transaction or unique slot constraint; no automatic transition to `COMPLETED`; timezone behavior follows the local machine. These are explicit prototype boundaries rather than claims of production readiness.
 
-## 13. Individual contribution declaration
+## 14. Individual contribution declaration
 
 I, **Chritopher Youssef**, student number **300197431**, declare that this is my individual COMP 371 project. Complete the accurate personal-work and course-required assistance disclosures in the final-stage declaration in [CP3](checkpoints/CP3-working-system.md) before submission.

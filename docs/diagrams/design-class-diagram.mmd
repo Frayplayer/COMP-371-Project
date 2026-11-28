@@ -1,0 +1,69 @@
+classDiagram
+    class Main {
+      +main(String[] args)
+      -runMenu(Scanner, StudyRoomService)
+    }
+    class StudyRoomService {
+      -StudyRoomRepository repository
+      -ReservationPolicy policy
+      -Clock clock
+      +listRooms()
+      +findAvailableRooms(start, end)
+      +reserve(studentId, roomId, start, end)
+      +reservationsFor(studentId)
+      +cancel(studentId, reservationId)
+      +checkIn(studentId, reservationId)
+    }
+    class StudyRoomRepository {
+      <<interface>>
+      +findAllRooms()
+      +findRoomById(roomId)
+      +findReservationsByStudent(studentId)
+      +findReservationById(reservationId)
+      +findOverlappingReservations(roomId, start, end)
+      +saveReservation(reservation)
+    }
+    class MongoStudyRoomRepository
+    class ReservationPolicy {
+      <<interface>>
+      +validate(studentId, start, end, now, reservations)
+      +validateSlot(start, end, now)
+      +validateStudent(studentId, reservations)
+    }
+    class StandardReservationPolicy
+    class Room {
+      +id
+      +name
+      +capacity
+      +features
+    }
+    class Reservation {
+      -id
+      -studentId
+      -roomId
+      -start
+      -end
+      -state
+      +cancel()
+      +checkIn(now)
+      +status()
+    }
+    class ReservationState {
+      <<interface>>
+      +status()
+      +cancel()
+      +checkIn(start, now)
+    }
+    class ReservationStates {
+      +forStatus(status)
+    }
+
+    Main --> StudyRoomService
+    StudyRoomService --> StudyRoomRepository
+    StudyRoomService --> ReservationPolicy
+    StudyRoomService --> Room
+    StudyRoomService --> Reservation
+    StudyRoomRepository <|.. MongoStudyRoomRepository
+    ReservationPolicy <|.. StandardReservationPolicy
+    Reservation --> ReservationState
+    ReservationStates ..> ReservationState : creates stateless states

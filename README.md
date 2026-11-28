@@ -64,6 +64,7 @@ src/main/java/edu/comp371/studyroom/
 src/test/java/                      JUnit 5 application/service tests (no MongoDB required)
 docs/
   checkpoints/                      Editable CP1, CP2, and CP3 templates and PDF exports
+  diagrams/                          Mermaid sources and rendered SVG diagrams
   documentation.pdf                 Consolidated final documentation
   PROJECT-DOCUMENTATION.md          Requirements, use cases, UML, architecture, decisions, traceability
 ```

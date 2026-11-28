@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="700" viewBox="0 0 1280 700" role="img">
+<title>Study Room Reservation package architecture</title>
+<desc>Presentation Main invokes the application service. Application uses domain objects and repository/policy abstractions. MongoDB adapter implements repository and is the only layer connected to MongoDB.</desc>
+<defs><marker id="arrow" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0 0 L10 4 L0 8 z" fill="#506579"/></marker><marker id="blueArrow" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0 0 L10 4 L0 8 z" fill="#245b83"/></marker></defs>
+<rect width="100%" height="100%" fill="white"/>
+<text x="35" y="42" font-family="Arial,sans-serif" font-size="25" font-weight="bold" fill="#16324f" text-anchor="start">Package architecture</text>
+<rect x="30" y="105" width="235" height="195" rx="12" fill="white" stroke="#245b83" stroke-width="2"/>
+<path d="M30 150 H265" stroke="#245b83" stroke-width="2"/>
+<text x="44" y="135" font-family="Arial,sans-serif" font-size="17" font-weight="bold" fill="#16324f" text-anchor="start">presentation</text>
+<text x="47" y="183" font-family="Arial,sans-serif" font-size="15" font-weight="normal" fill="#506579" text-anchor="start">Main</text>
+<text x="47" y="218" font-family="Arial,sans-serif" font-size="15" font-weight="normal" fill="#506579" text-anchor="start">Console UI / wiring</text>
+<rect x="340" y="95" width="320" height="260" rx="12" fill="white" stroke="#245b83" stroke-width="2"/>
+<path d="M340 140 H660" stroke="#245b83" stroke-width="2"/>
+<text x="354" y="125" font-family="Arial,sans-serif" font-size="17" font-weight="bold" fill="#16324f" text-anchor="start">application</text>
+<text x="357" y="173" font-family="Arial,sans-serif" font-size="15" font-weight="normal" fill="#506579" text-anchor="start">StudyRoomService</text>
+<text x="357" y="208" font-family="Arial,sans-serif" font-size="15" font-weight="normal" fill="#506579" text-anchor="start">ReservationPolicy</text>
+<text x="357" y="243" font-family="Arial,sans-serif" font-size="15" font-weight="normal" fill="#506579" text-anchor="start">StandardReservationPolicy</text>
+<rect x="735" y="95" width="250" height="260" rx="12" fill="white" stroke="#245b83" stroke-width="2"/>
+<path d="M735 140 H985" stroke="#245b83" stroke-width="2"/>
+<text x="749" y="125" font-family="Arial,sans-serif" font-size="17" font-weight="bold" fill="#16324f" text-anchor="start">domain</text>
+<text x="752" y="173" font-family="Arial,sans-serif" font-size="15" font-weight="normal" fill="#506579" text-anchor="start">Room</text>
+<text x="752" y="208" font-family="Arial,sans-serif" font-size="15" font-weight="normal" fill="#506579" text-anchor="start">Reservation</text>
+<text x="752" y="243" font-family="Arial,sans-serif" font-size="15" font-weight="normal" fill="#506579" text-anchor="start">ReservationState</text>
+<rect x="1040" y="95" width="210" height="295" rx="12" fill="white" stroke="#245b83" stroke-width="2"/>
+<path d="M1040 140 H1250" stroke="#245b83" stroke-width="2"/>
+<text x="1054" y="125" font-family="Arial,sans-serif" font-size="17" font-weight="bold" fill="#16324f" text-anchor="start">repository</text>
+<text x="1057" y="173" font-family="Arial,sans-serif" font-size="15" font-weight="normal" fill="#506579" text-anchor="start">StudyRoomRepository</text>
+<text x="1057" y="208" font-family="Arial,sans-serif" font-size="15" font-weight="normal" fill="#506579" text-anchor="start">MongoStudyRoomRepository</text>
+<path d="M265 195 L340 195" fill="none" stroke="#506579" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="302.5" y="187.0" font-family="Arial,sans-serif" font-size="12" font-weight="normal" fill="#506579" text-anchor="middle">calls</text>
+<path d="M660 235 L735 235" fill="none" stroke="#506579" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="697.5" y="227.0" font-family="Arial,sans-serif" font-size="12" font-weight="normal" fill="#506579" text-anchor="middle">uses domain</text>
+<path d="M660 300 L1040 330" fill="none" stroke="#506579" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="850.0" y="307.0" font-family="Arial,sans-serif" font-size="12" font-weight="normal" fill="#506579" text-anchor="middle">repository port</text>
+<path d="M1145 390 L1145 485" fill="none" stroke="#506579" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="1145.0" y="429.5" font-family="Arial,sans-serif" font-size="12" font-weight="normal" fill="#506579" text-anchor="middle">MongoDB driver</text>
+<ellipse cx="1145" cy="530" rx="98" ry="40" fill="#f4f7fa" stroke="#245b83" stroke-width="2"/>
+<text x="1145" y="536" font-family="Arial,sans-serif" font-size="17" font-weight="bold" fill="#16324f" text-anchor="middle">MongoDB</text>
+<text x="35" y="450" font-family="Arial,sans-serif" font-size="14" font-weight="normal" fill="#506579" text-anchor="start">Dependency direction: console UI -> application -> domain / repository contract. Mongo adapter implements the storage port.</text>
+</svg>

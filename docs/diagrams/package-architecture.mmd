@@ -1,0 +1,28 @@
+flowchart LR
+    subgraph presentation["edu.comp371.studyroom"]
+      Main["Main<br/>Console UI / composition root"]
+    end
+    subgraph application["application"]
+      Service["StudyRoomService"]
+      Policy["ReservationPolicy"]
+      Standard["StandardReservationPolicy"]
+    end
+    subgraph domain["domain"]
+      Room["Room"]
+      Reservation["Reservation"]
+      State["ReservationState / states"]
+    end
+    subgraph repository["repository"]
+      Contract["StudyRoomRepository"]
+      MongoAdapter["MongoStudyRoomRepository"]
+    end
+    MongoDB[(MongoDB)]
+    Main --> Service
+    Service --> Policy
+    Standard -. implements .-> Policy
+    Service --> Contract
+    Service --> Room
+    Service --> Reservation
+    Reservation --> State
+    MongoAdapter -. implements .-> Contract
+    MongoAdapter --> MongoDB

@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="1280" viewBox="0 0 1500 1280" role="img"><title>Study Room Reservation design class diagram</title><desc>Main calls the service. Service depends on repository and booking-policy interfaces. Concrete adapters implement them. Reservation uses a state interface and a factory provides stateless lifecycle states.</desc><defs><marker id="arrow" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0 0 L10 4 L0 8 z" fill="#506579"/></marker><marker id="blueArrow" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0 0 L10 4 L0 8 z" fill="#245b83"/></marker></defs><rect width="100%" height="100%" fill="white"/>
+<text x="35" y="42" font-family="Arial,sans-serif" font-size="25" font-weight="bold" fill="#16324f" text-anchor="start">Design class diagram</text>
+<path d="M750 200 L750 260" fill="none" stroke="#506579" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="750.0" y="222.0" font-family="Arial,sans-serif" font-size="12" font-weight="normal" fill="#506579" text-anchor="middle">calls</text>
+<path d="M520 380 L430 570" fill="none" stroke="#506579" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="475.0" y="467.0" font-family="Arial,sans-serif" font-size="12" font-weight="normal" fill="#506579" text-anchor="middle">repository</text>
+<path d="M980 380 L1070 570" fill="none" stroke="#506579" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="1025.0" y="467.0" font-family="Arial,sans-serif" font-size="12" font-weight="normal" fill="#506579" text-anchor="middle">policy</text>
+<path d="M305 820 L305 740" fill="none" stroke="#245b83" stroke-width="2" stroke-dasharray="7 5" marker-end="url(#blueArrow)"/>
+<text x="305.0" y="772.0" font-family="Arial,sans-serif" font-size="12" font-weight="normal" fill="#245b83" text-anchor="middle">implements</text>
+<path d="M1195 820 L1195 740" fill="none" stroke="#245b83" stroke-width="2" stroke-dasharray="7 5" marker-end="url(#blueArrow)"/>
+<text x="1195.0" y="772.0" font-family="Arial,sans-serif" font-size="12" font-weight="normal" fill="#245b83" text-anchor="middle">implements</text>
+<path d="M750 470 L570 1020" fill="none" stroke="#506579" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="660.0" y="737.0" font-family="Arial,sans-serif" font-size="12" font-weight="normal" fill="#506579" text-anchor="middle">uses / returns</text>
+<path d="M760 1090 L830 1090" fill="none" stroke="#506579" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="795.0" y="1082.0" font-family="Arial,sans-serif" font-size="12" font-weight="normal" fill="#506579" text-anchor="middle">lifecycle</text>
+<path d="M1180 1090 L1090 1090" fill="none" stroke="#245b83" stroke-width="2" stroke-dasharray="7 5" marker-end="url(#blueArrow)"/>
+<text x="1135.0" y="1082.0" font-family="Arial,sans-serif" font-size="12" font-weight="normal" fill="#245b83" text-anchor="middle">creates</text>
+<rect x="570" y="80" width="360" height="120" rx="10" fill="#f4f7fa" stroke="#245b83" stroke-width="2"/><path d="M570 118 H930" stroke="#245b83" stroke-width="2"/>
+<text x="582" y="106" font-family="Arial,sans-serif" font-size="17" font-weight="bold" fill="#16324f" text-anchor="start">Main</text>
+<text x="582" y="144" font-family="Arial,sans-serif" font-size="14" font-weight="normal" fill="#506579" text-anchor="start">console UI / composition root</text>
+<rect x="520" y="260" width="460" height="210" rx="10" fill="#f4f7fa" stroke="#245b83" stroke-width="2"/><path d="M520 298 H980" stroke="#245b83" stroke-width="2"/>
+<text x="532" y="286" font-family="Arial,sans-serif" font-size="17" font-weight="bold" fill="#16324f" text-anchor="start">StudyRoomService</text>
+<text x="532" y="324" font-family="Arial,sans-serif" font-size="14" font-weight="normal" fill="#506579" text-anchor="start">list / availability; reserve / list</text>
+<text x="532" y="347" font-family="Arial,sans-serif" font-size="14" font-weight="normal" fill="#506579" text-anchor="start">cancel / checkIn</text>
+<text x="532" y="370" font-family="Arial,sans-serif" font-size="14" font-weight="normal" fill="#506579" text-anchor="start">Clock; ReservationPolicy; StudyRoomRepository</text>
+<rect x="90" y="570" width="430" height="170" rx="10" fill="#f4f7fa" stroke="#245b83" stroke-width="2"/><path d="M90 608 H520" stroke="#245b83" stroke-width="2"/>
+<text x="102" y="596" font-family="Arial,sans-serif" font-size="17" font-weight="bold" fill="#16324f" text-anchor="start">StudyRoomRepository</text>
+<text x="102" y="634" font-family="Arial,sans-serif" font-size="14" font-weight="normal" fill="#506579" text-anchor="start">interface</text>
+<text x="102" y="657" font-family="Arial,sans-serif" font-size="14" font-weight="normal" fill="#506579" text-anchor="start">room / reservation queries</text>
+<text x="102" y="680" font-family="Arial,sans-serif" font-size="14" font-weight="normal" fill="#506579" text-anchor="start">saveReservation</text>
+<rect x="980" y="570" width="430" height="170" rx="10" fill="#f4f7fa" stroke="#245b83" stroke-width="2"/><path d="M980 608 H1410" stroke="#245b83" stroke-width="2"/>
+<text x="992" y="596" font-family="Arial,sans-serif" font-size="17" font-weight="bold" fill="#16324f" text-anchor="start">ReservationPolicy</text>
+<text x="992" y="634" font-family="Arial,sans-serif" font-size="14" font-weight="normal" fill="#506579" text-anchor="start">interface</text>
+<text x="992" y="657" font-family="Arial,sans-serif" font-size="14" font-weight="normal" fill="#506579" text-anchor="start">validate slot / student</text>
+<rect x="90" y="820" width="430" height="160" rx="10" fill="#f4f7fa" stroke="#245b83" stroke-width="2"/><path d="M90 858 H520" stroke="#245b83" stroke-width="2"/>
+<text x="102" y="846" font-family="Arial,sans-serif" font-size="17" font-weight="bold" fill="#16324f" text-anchor="start">MongoStudyRoomRepository</text>
+<text x="102" y="884" font-family="Arial,sans-serif" font-size="14" font-weight="normal" fill="#506579" text-anchor="start">MongoDB adapter</text>
+<text x="102" y="907" font-family="Arial,sans-serif" font-size="14" font-weight="normal" fill="#506579" text-anchor="start">indexes / seed / document mapping</text>
+<rect x="980" y="820" width="430" height="160" rx="10" fill="#f4f7fa" stroke="#245b83" stroke-width="2"/><path d="M980 858 H1410" stroke="#245b83" stroke-width="2"/>
+<text x="992" y="846" font-family="Arial,sans-serif" font-size="17" font-weight="bold" fill="#16324f" text-anchor="start">StandardReservationPolicy</text>
+<text x="992" y="884" font-family="Arial,sans-serif" font-size="14" font-weight="normal" fill="#506579" text-anchor="start">max duration: 4h</text>
+<text x="992" y="907" font-family="Arial,sans-serif" font-size="14" font-weight="normal" fill="#506579" text-anchor="start">max active reservations: 3</text>
+<rect x="50" y="1020" width="250" height="140" rx="10" fill="#f4f7fa" stroke="#245b83" stroke-width="2"/><path d="M50 1058 H300" stroke="#245b83" stroke-width="2"/>
+<text x="62" y="1046" font-family="Arial,sans-serif" font-size="17" font-weight="bold" fill="#16324f" text-anchor="start">Room</text>
+<text x="62" y="1084" font-family="Arial,sans-serif" font-size="14" font-weight="normal" fill="#506579" text-anchor="start">id, name, capacity</text>
+<text x="62" y="1107" font-family="Arial,sans-serif" font-size="14" font-weight="normal" fill="#506579" text-anchor="start">features</text>
+<rect x="380" y="1020" width="380" height="140" rx="10" fill="#f4f7fa" stroke="#245b83" stroke-width="2"/><path d="M380 1058 H760" stroke="#245b83" stroke-width="2"/>
+<text x="392" y="1046" font-family="Arial,sans-serif" font-size="17" font-weight="bold" fill="#16324f" text-anchor="start">Reservation</text>
+<text x="392" y="1084" font-family="Arial,sans-serif" font-size="14" font-weight="normal" fill="#506579" text-anchor="start">id, studentId, roomId</text>
+<text x="392" y="1107" font-family="Arial,sans-serif" font-size="14" font-weight="normal" fill="#506579" text-anchor="start">start, end; cancel / checkIn</text>
+<rect x="830" y="1020" width="260" height="140" rx="10" fill="#fff7e6" stroke="#245b83" stroke-width="2"/><path d="M830 1058 H1090" stroke="#245b83" stroke-width="2"/>
+<text x="842" y="1046" font-family="Arial,sans-serif" font-size="17" font-weight="bold" fill="#16324f" text-anchor="start">ReservationState</text>
+<text x="842" y="1084" font-family="Arial,sans-serif" font-size="14" font-weight="normal" fill="#506579" text-anchor="start">interface: status / cancel</text>
+<text x="842" y="1107" font-family="Arial,sans-serif" font-size="14" font-weight="normal" fill="#506579" text-anchor="start">checkIn(start, now)</text>
+<rect x="1180" y="1020" width="270" height="140" rx="10" fill="#fff7e6" stroke="#245b83" stroke-width="2"/><path d="M1180 1058 H1450" stroke="#245b83" stroke-width="2"/>
+<text x="1192" y="1046" font-family="Arial,sans-serif" font-size="17" font-weight="bold" fill="#16324f" text-anchor="start">ReservationStates</text>
+<text x="1192" y="1084" font-family="Arial,sans-serif" font-size="14" font-weight="normal" fill="#506579" text-anchor="start">forStatus(status)</text>
+<text x="1192" y="1107" font-family="Arial,sans-serif" font-size="14" font-weight="normal" fill="#506579" text-anchor="start">shared stateless states</text>
+<text x="35" y="1225" font-family="Arial,sans-serif" font-size="13" font-weight="normal" fill="#506579" text-anchor="start">MongoDB and standard-policy classes implement their interfaces; service methods return Room / Reservation.</text>
+</svg>
