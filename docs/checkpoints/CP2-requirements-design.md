@@ -26,7 +26,7 @@ CP1's study-room availability problem, individual console-project scope, and Jav
 | F3 | Create a reservation. | Core | Implemented with time, student-limit, and room-conflict validation. |
 | F4 | View reservations for the entered student ID. | Core | Implemented. |
 | F5 | Cancel an eligible owned reservation. | Core | Implemented with ownership and lifecycle checks. |
-| F6 | Check in during the allowed window. | Core | Implemented; inclusive 15-minute boundaries are used. |
+| F6 | Check in during the allowed window and complete attended reservations after their scheduled end. | Core | Implemented; completion is persisted on the next relevant service operation, without a background scheduler. |
 | F7 | Seed and persist room/reservation data with MongoDB. | Supporting | MongoDB adapter and configuration implemented; live service connection remains unverified. |
 
 ## Requirements and Use Cases
@@ -41,6 +41,7 @@ CP1's study-room availability problem, individual console-project scope, and Jav
 | FR-4 | List reservations associated with the entered student ID. |
 | FR-5 | Cancel an owned reservation when its state permits cancellation. |
 | FR-6 | Check in to an owned reservation only during the check-in window. |
+| FR-7 | Complete a checked-in reservation at or after its scheduled end on the next service operation that loads it; never auto-complete an unchecked-in reservation. |
 | NFR-1 | Build with Java 21/Maven and run deterministic unit tests without MongoDB. |
 | NFR-2 | Persist room/reservation data through a repository abstraction; read MongoDB settings from environment variables and commit no credentials. |
 
@@ -121,7 +122,7 @@ Editable source: [booking-activity.mmd](../diagrams/booking-activity.mmd).
 
 ### Reservation state lifecycle
 
-The lifecycle below reflects the implemented `ReservationStates`: only cancellation or an in-window check-in leaves `RESERVED`. `COMPLETED` is a persisted status value with no incoming transition in this release.
+The lifecycle includes the implemented `CHECKED_IN`-to-`COMPLETED` transition at or after the scheduled end. The service evaluates and persists it on a later relevant operation; reservations that were not checked in are never auto-completed.
 
 ![Implemented reservation state model](../diagrams/reservation-state.svg)
 
@@ -154,7 +155,7 @@ These were proposed in CP1 and now appear in the implementation; CP3 will record
 ## Implementation Progress
 
 - Java 21-targeted Maven project and console composition root are present.
-- F1–F6 are implemented in service/console workflows; eight JUnit service tests cover distinct success and rejection behavior.
+- F1–F6 are implemented in service/console workflows; thirteen JUnit service tests cover distinct success and rejection behavior, including the scheduled completion transition added during implementation.
 - `StudyRoomRepository` and the MongoDB adapter implement F7, including seed data, serialization, indexes, and environment-based connection settings.
 - Tests use an in-memory repository and do not require a live MongoDB instance.
 - Integration limitation: no live MongoDB connection/smoke test is available, so persistence across restarts is not claimed.

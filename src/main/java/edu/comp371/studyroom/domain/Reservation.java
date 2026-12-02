@@ -41,6 +41,10 @@ public final class Reservation {
         state = state.checkIn(start, now);
     }
 
+    public void complete(Instant now) {
+        state = state.complete(end, now);
+    }
+
     public String id() {
         return id;
     }

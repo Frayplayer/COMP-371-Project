@@ -1,6 +1,7 @@
 package edu.comp371.studyroom.application;
 
 import edu.comp371.studyroom.domain.Reservation;
+import edu.comp371.studyroom.domain.ReservationStatus;
 import edu.comp371.studyroom.domain.Room;
 import edu.comp371.studyroom.repository.StudyRoomRepository;
 
@@ -35,7 +36,9 @@ public final class StudyRoomService {
         repository.findRoomById(roomId)
                 .orElseThrow(() -> new IllegalArgumentException("Unknown room: " + roomId));
         List<Reservation> studentReservations = repository.findReservationsByStudent(studentId);
-        policy.validate(studentId, start, end, clock.instant(), studentReservations);
+        Instant now = clock.instant();
+        completeDueReservations(studentReservations, now);
+        policy.validate(studentId, start, end, now, studentReservations);
         if (!repository.findOverlappingReservations(roomId, start, end).isEmpty()) {
             throw new IllegalStateException("That room is already reserved for the selected time.");
         }
@@ -45,7 +48,9 @@ public final class StudyRoomService {
     }
 
     public List<Reservation> reservationsFor(String studentId) {
-        return repository.findReservationsByStudent(studentId);
+        List<Reservation> reservations = repository.findReservationsByStudent(studentId);
+        completeDueReservations(reservations, clock.instant());
+        return reservations;
     }
 
     public Reservation cancel(String studentId, String reservationId) {
@@ -68,6 +73,18 @@ public final class StudyRoomService {
         if (!reservation.studentId().equals(studentId)) {
             throw new IllegalArgumentException("That reservation belongs to another student.");
         }
+        completeIfDue(reservation, clock.instant());
         return reservation;
+    }
+
+    private void completeDueReservations(List<Reservation> reservations, Instant now) {
+        reservations.forEach(reservation -> completeIfDue(reservation, now));
+    }
+
+    private void completeIfDue(Reservation reservation, Instant now) {
+        if (reservation.status() == ReservationStatus.CHECKED_IN && !now.isBefore(reservation.end())) {
+            reservation.complete(now);
+            repository.saveReservation(reservation);
+        }
     }
 }

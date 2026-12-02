@@ -2,17 +2,17 @@ stateDiagram-v2
     [*] --> RESERVED: successful reservation creation
     RESERVED --> CHECKED_IN: check in within inclusive 15-minute window
     RESERVED --> CANCELLED: cancel
-    CHECKED_IN --> [*]
-    CANCELLED --> [*]
+    CHECKED_IN --> COMPLETED: next service operation at or after scheduled end
     note right of CHECKED_IN
-      CHECKED_IN and CANCELLED
-      reject further lifecycle actions.
+      Only checked-in reservations can complete.
+      Completion is evaluated and persisted when
+      a relevant service operation loads the record.
     end note
     note left of RESERVED
       Check-in is allowed when
       start - 15 min <= now <= start + 15 min.
     end note
-    note right of CANCELLED
-      COMPLETED is a persisted status value,
-      but no transition to it is implemented.
+    note right of COMPLETED
+      CANCELLED and COMPLETED are terminal.
+      RESERVED bookings are never auto-completed.
     end note

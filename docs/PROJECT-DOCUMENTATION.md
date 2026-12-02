@@ -22,7 +22,7 @@ The editable stage snapshots are `docs/checkpoints/CP1-proposal.md`, `CP2-requir
 
 ## 1. Purpose and scope
 
-Students use the console application to browse study rooms, check availability for a time range, reserve a room, view or cancel their own reservations, and check in near a booking's start. The system persists the sample room catalog and reservation records in MongoDB. Authentication, administrative room management, notifications, and booking edits are outside this individual-project scope.
+Students use the console application to browse study rooms, check availability for a time range, reserve a room, view or cancel their own reservations, and check in near a booking's start. A checked-in reservation becomes completed at or after its scheduled end when a relevant service operation next loads it. The system persists the sample room catalog and reservation records in MongoDB. Authentication, administrative room management, notifications, and booking edits are outside this individual-project scope.
 
 ### Functional requirements
 
@@ -34,6 +34,7 @@ Students use the console application to browse study rooms, check availability f
 | FR-4 | List the reservations associated with the entered student ID. |
 | FR-5 | Cancel an owned reservation when its state allows cancellation. |
 | FR-6 | Check in to an owned reservation only during the check-in window. |
+| FR-7 | Transition a checked-in reservation to completed at or after its scheduled end when a service operation loads it; never auto-complete a reservation that was not checked in. |
 
 ### Non-functional requirements
 
@@ -53,7 +54,7 @@ Students use the console application to browse study rooms, check availability f
 4. Each student may have at most three active reservations (`RESERVED` or `CHECKED_IN`).
 5. Active reservations for the same room conflict when `existing.start < requested.end` and `existing.end > requested.start`; adjacent time slots do not overlap.
 6. Check-in is permitted from 15 minutes before through 15 minutes after the scheduled start, inclusive.
-7. Only a `RESERVED` reservation can be cancelled or checked in. `CHECKED_IN`, `CANCELLED`, and `COMPLETED` are terminal for the operations exposed in this release.
+7. Only a `RESERVED` reservation can be cancelled or checked in. Only a `CHECKED_IN` reservation can become `COMPLETED`, at or after its scheduled end; the status is persisted on the next service operation that loads that reservation. `CANCELLED` and `COMPLETED` are terminal.
 8. The local console interprets entered times using the host's default timezone; MongoDB stores instants.
 
 ## 3. Use cases
@@ -214,11 +215,12 @@ stateDiagram-v2
     [*] --> RESERVED: successful reservation creation
     RESERVED --> CHECKED_IN: check in within inclusive 15-minute window
     RESERVED --> CANCELLED: cancel
-    CHECKED_IN --> [*]
+    CHECKED_IN --> COMPLETED: service operation at or after scheduled end
     CANCELLED --> [*]
+    COMPLETED --> [*]
 ```
 
-The implemented state model has two transitions from `RESERVED`: cancel to `CANCELLED`, or check in to `CHECKED_IN` when `start - 15 minutes <= now <= start + 15 minutes`. `CHECKED_IN` and `CANCELLED` reject further lifecycle actions. `COMPLETED` exists as a persisted status value but no transition, completion job, or completion command reaches it in this release.
+The implemented state model has two transitions from `RESERVED`: cancel to `CANCELLED`, or check in to `CHECKED_IN` when `start - 15 minutes <= now <= start + 15 minutes`. A checked-in reservation becomes `COMPLETED` when `now >= end`. Completion is evaluated and persisted on the next service operation that loads the reservation (listing the student's reservations, making a new reservation, or attempting an owner action); no background scheduler is used. A reservation that was never checked in is not automatically completed. `CANCELLED` and `COMPLETED` reject further lifecycle actions.
 
 ## 8. Reservation activity workflow
 
@@ -303,7 +305,8 @@ Configuration uses `MONGODB_URI` (default `mongodb://localhost:27017`) and `MONG
 | FR-2 find available rooms | overlap predicate in repository; service filters rooms | `createsReservationAndMakesRoomUnavailable`, `cancellationReleasesTimeSlot`. |
 | FR-3 booking rules and persistence | `StandardReservationPolicy`, `StudyRoomService.reserve`, repository save | `rejectsReservationLongerThanFourHours`, `rejectsOverlappingReservation`, `createsReservationAndMakesRoomUnavailable`. |
 | FR-4 view/cancel own bookings | `reservationsFor`, ownership check, state cancellation | `cancellationReleasesTimeSlot`, `rejectsCancellationByAnotherStudent`. |
-| FR-5 check-in | `StudyRoomService.checkIn`, `Reserved` state check-in window | `rejectsCheckInOutsideWindow`, `acceptsCheckInAtStartOfCheckInWindow`. |
+| FR-6 check-in | `StudyRoomService.checkIn`, `Reserved` state check-in window | `rejectsCheckInOutsideWindow`, `acceptsCheckInAtStartOfCheckInWindow`. |
+| FR-7 scheduled completion | `ReservationStates.CheckedIn.complete`; `StudyRoomService.completeIfDue` evaluates and persists the transition on relevant service operations | `checkedInRemainsActiveBeforeEnd`, `checkedInCompletesAtEnd`, `checkedInCompletesAfterEndIdempotently`, `dueCheckInCompletesBeforeActiveLimit`, `reservedRemainsReservedAfterEnd`. |
 | FR-3 student limit | `StandardReservationPolicy` counts active reservations | `enforcesThreeActiveReservationsPerStudent`. |
 | NFR-1 Java 21/Maven | `pom.xml` compiler release 21 | `mvn clean test`, `mvn package`. |
 | NFR-2 MongoDB repository | `StudyRoomRepository`, `MongoStudyRoomRepository` | Live MongoDB smoke test requires locally configured service. |
@@ -312,9 +315,9 @@ Configuration uses `MONGODB_URI` (default `mongodb://localhost:27017`) and `MONG
 
 ## 13. Verification and known limitations
 
-Final local verification used Java 22 and Maven 3.9.9; `pom.xml` targets Java release 21. `mvn clean test package` completed successfully with 8 tests, 0 failures, 0 errors, and 0 skipped. The automated tests use an in-memory repository and do not prove live MongoDB integration. A live interactive smoke test was not run: no `mongod` executable/service was available and `localhost:27017` was unreachable. For an interactive smoke test, configure a reachable local or Atlas MongoDB instance and run `mvn exec:java`.
+Final local verification used Java 22 and Maven 3.9.9; `pom.xml` targets Java release 21. `mvn clean test package` completed successfully with 13 tests, 0 failures, 0 errors, and 0 skipped. The automated tests use an in-memory repository and do not prove live MongoDB integration. A live interactive smoke test was not run: no `mongod` executable/service was available and `localhost:27017` was unreachable. For an interactive smoke test, configure a reachable local or Atlas MongoDB instance and run `mvn exec:java`.
 
-Known limitations: student IDs are unauthenticated; seed room metadata is fixed in source; concurrency races between availability check and save are not prevented with a transaction or unique slot constraint; no automatic transition to `COMPLETED`; timezone behavior follows the local machine. These are explicit prototype boundaries rather than claims of production readiness.
+Known limitations: student IDs are unauthenticated; seed room metadata is fixed in source; concurrency races between availability check and save are not prevented with a transaction or unique slot constraint; completion is evaluated lazily on relevant service operations rather than by a background scheduler; timezone behavior follows the local machine. These are explicit prototype boundaries rather than claims of production readiness.
 
 ## 14. Contribution declaration
 

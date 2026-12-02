@@ -41,6 +41,11 @@ public final class ReservationStates {
             }
             return CHECKED_IN;
         }
+
+        @Override
+        public ReservationState complete(Instant end, Instant now) {
+            throw new IllegalStateException("A reservation must be checked in before it can be completed.");
+        }
     }
 
     private static final class CheckedIn implements ReservationState {
@@ -57,6 +62,14 @@ public final class ReservationStates {
         @Override
         public ReservationState checkIn(Instant start, Instant now) {
             throw new IllegalStateException("This reservation is already checked in.");
+        }
+
+        @Override
+        public ReservationState complete(Instant end, Instant now) {
+            if (now.isBefore(end)) {
+                throw new IllegalStateException("A checked-in reservation cannot be completed before its scheduled end.");
+            }
+            return COMPLETED;
         }
     }
 
@@ -75,6 +88,11 @@ public final class ReservationStates {
         public ReservationState checkIn(Instant start, Instant now) {
             throw new IllegalStateException("A cancelled reservation cannot be checked in.");
         }
+
+        @Override
+        public ReservationState complete(Instant end, Instant now) {
+            throw new IllegalStateException("A cancelled reservation cannot be completed.");
+        }
     }
 
     private static final class Completed implements ReservationState {
@@ -91,6 +109,11 @@ public final class ReservationStates {
         @Override
         public ReservationState checkIn(Instant start, Instant now) {
             throw new IllegalStateException("A completed reservation cannot be checked in.");
+        }
+
+        @Override
+        public ReservationState complete(Instant end, Instant now) {
+            return this;
         }
     }
 }

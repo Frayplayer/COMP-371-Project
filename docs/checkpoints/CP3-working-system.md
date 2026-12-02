@@ -21,7 +21,7 @@ This is the integrated implementation stage of the same project documentation be
 | F3 | Create a reservation. | Complete | Service, policy, and repository flow; tests cover success, overlap, duration, and active limit. |
 | F4 | View reservations for entered student ID. | Complete in code | Service/repository query by student ID; a live database walkthrough is unverified. |
 | F5 | Cancel an eligible owned reservation. | Complete | Ownership/state checks and persistence path; tests cover cancellation and ownership rejection. |
-| F6 | Check in during the allowed window. | Complete | State transition and inclusive window; tests cover boundary acceptance and outside-window rejection. |
+| F6 | Check in during the allowed window and complete attended reservations after their scheduled end. | Complete | State transitions and inclusive check-in window; tests cover check-in and scheduled completion boundaries. Completion is lazy on relevant service operations, not a background task. |
 | F7 | Seed and persist room/reservation data with MongoDB. | Implemented; live readiness unverified | MongoDB adapter, collections, indexes, seed, and environment configuration exist; no live smoke test or persistence-across-restarts confirmation. |
 
 ## Current Architecture and Changes Since CP2
@@ -36,13 +36,13 @@ The class diagram is available as [design-class-diagram.svg](../diagrams/design-
 
 - **Repository:** `StudyRoomRepository` is the application-facing contract; `MongoStudyRoomRepository` implements MongoDB persistence. Tests use an in-memory implementation.
 - **Strategy:** `ReservationPolicy` is injected into `StudyRoomService`; `StandardReservationPolicy` validates future intervals, the four-hour duration maximum, and the three-active-reservation limit.
-- **State:** `Reservation` delegates lifecycle status, cancellation, and check-in behavior to state objects from `ReservationStates`.
+- **State:** `Reservation` delegates lifecycle status and transitions to state objects from `ReservationStates`; checked-in reservations become completed at or after their scheduled end.
 
-These match CP2's candidate-pattern reasoning. No pattern change was needed. `COMPLETED` is a persisted status vocabulary value with no implemented transition in this release.
+These match CP2's candidate-pattern reasoning. No pattern change was needed. Completion is evaluated and persisted on the first subsequent service operation that loads a due checked-in reservation; the system does not run a background scheduler.
 
 ## Reservation State Model
 
-The lifecycle model below matches `ReservationStates`: new reservations enter `RESERVED`, then may be cancelled or checked in. Check-in is allowed inclusively from 15 minutes before to 15 minutes after the scheduled start. `CHECKED_IN` and `CANCELLED` reject further lifecycle actions. `COMPLETED` is a persisted status value with no transition into it in this release.
+The lifecycle model below matches `ReservationStates`: new reservations enter `RESERVED`, then may be cancelled or checked in. Check-in is allowed inclusively from 15 minutes before to 15 minutes after the scheduled start. Only checked-in reservations transition to `COMPLETED`, at or after the scheduled end, when a relevant service operation next loads them. Reserved bookings are not completed automatically; cancelled and completed reservations reject further lifecycle actions.
 
 ![Implemented reservation state model](../diagrams/reservation-state.svg)
 
@@ -68,7 +68,7 @@ The adapter implements these mappings, but actual persisted records and persiste
 
 ## Automated Test Status
 
-`mvn clean test package` succeeds with eight JUnit service tests (0 failures, 0 errors, 0 skipped). The tests use an in-memory repository and run without MongoDB.
+`mvn clean test package` succeeds with thirteen JUnit service tests (0 failures, 0 errors, 0 skipped). The tests use an in-memory repository and run without MongoDB.
 
 | Meaningful behavior | Test evidence |
 |---|---|
@@ -78,6 +78,8 @@ The adapter implements these mappings, but actual persisted records and persiste
 | Cancelling releases the room interval. | `cancellationReleasesTimeSlot` |
 | Ownership is checked before cancellation. | `rejectsCancellationByAnotherStudent` |
 | Check-in window and state change are enforced. | `acceptsCheckInAtStartOfCheckInWindow`, `rejectsCheckInOutsideWindow` |
+| Checked-in reservations complete only at/after their end; reserved reservations do not. Repeated reads are safe. | `checkedInRemainsActiveBeforeEnd`, `checkedInCompletesAtEnd`, `checkedInCompletesAfterEndIdempotently`, `reservedRemainsReservedAfterEnd` |
+| A due completion is saved before the active-reservation limit is evaluated for a new booking. | `dueCheckInCompletesBeforeActiveLimit` |
 | Three-active-reservation limit is enforced. | `enforcesThreeActiveReservationsPerStudent` |
 
 ## Build and Integration Readiness
@@ -94,7 +96,7 @@ The adapter implements these mappings, but actual persisted records and persiste
 |---|---|---|---|
 | F2 / FR-2: find available rooms without active overlap. | UC-1 reservation availability check; [booking sequence](../diagrams/booking-sequence.svg); strict interval rule. | `StudyRoomService.findAvailableRooms`; `MongoStudyRoomRepository.findOverlappingReservations`. | `createsReservationAndMakesRoomUnavailable`; `cancellationReleasesTimeSlot`. |
 | F3 / FR-3: reserve only when rules pass. | UC-1; [booking activity](../diagrams/booking-activity.svg); `ReservationPolicy` Strategy and reservation lifecycle. | `StudyRoomService.reserve`; `StandardReservationPolicy`; `StudyRoomRepository.saveReservation`. | `rejectsReservationLongerThanFourHours`; `rejectsOverlappingReservation`; `enforcesThreeActiveReservationsPerStudent`. |
-| F5/F6 / FR-5/FR-6: cancel or check in only from the allowed state/window. | [Reservation state model](../diagrams/reservation-state.svg); `ReservationState` State pattern. | `Reservation.cancel` / `Reservation.checkIn`; `ReservationStates.Reserved`. | `cancellationReleasesTimeSlot`; `acceptsCheckInAtStartOfCheckInWindow`; `rejectsCheckInOutsideWindow`. |
+| F5/F6 / FR-5/FR-6/FR-7: cancel, check in in-window, and complete checked-in reservations at/after end. | [Reservation state model](../diagrams/reservation-state.svg); `ReservationState` State pattern. | `Reservation.cancel` / `Reservation.checkIn` / `Reservation.complete`; `StudyRoomService.completeIfDue`. | `cancellationReleasesTimeSlot`; `acceptsCheckInAtStartOfCheckInWindow`; `checkedInRemainsActiveBeforeEnd`; `checkedInCompletesAtEnd`; `checkedInCompletesAfterEndIdempotently`; `dueCheckInCompletesBeforeActiveLimit`; `reservedRemainsReservedAfterEnd`. |
 
 ## Remaining Issues (Ranked)
 

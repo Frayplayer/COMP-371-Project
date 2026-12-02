@@ -8,4 +8,6 @@ public interface ReservationState {
     ReservationState cancel();
 
     ReservationState checkIn(Instant start, Instant now);
+
+    ReservationState complete(Instant end, Instant now);
 }

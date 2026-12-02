@@ -82,6 +82,58 @@ class StudyRoomServiceTest {
     }
 
     @Test
+    void checkedInRemainsActiveBeforeEnd() {
+        Reservation reservation = checkedInReservationEndingAt(NOW.plusSeconds(45 * 60));
+        StudyRoomService justBeforeEnd = serviceAt(reservation.end().minusNanos(1));
+
+        assertEquals(ReservationStatus.CHECKED_IN,
+                justBeforeEnd.reservationsFor("student-1").get(0).status());
+    }
+
+    @Test
+    void checkedInCompletesAtEnd() {
+        Reservation reservation = checkedInReservationEndingAt(NOW.plusSeconds(45 * 60));
+        StudyRoomService atEnd = serviceAt(reservation.end());
+
+        assertEquals(ReservationStatus.COMPLETED, atEnd.reservationsFor("student-1").get(0).status());
+        assertEquals(ReservationStatus.COMPLETED,
+                repository.findReservationById(reservation.id()).orElseThrow().status());
+    }
+
+    @Test
+    void checkedInCompletesAfterEndIdempotently() {
+        Reservation reservation = checkedInReservationEndingAt(NOW.plusSeconds(45 * 60));
+        StudyRoomService afterEnd = serviceAt(reservation.end().plusSeconds(1));
+
+        assertEquals(ReservationStatus.COMPLETED, afterEnd.reservationsFor("student-1").get(0).status());
+        assertEquals(ReservationStatus.COMPLETED, afterEnd.reservationsFor("student-1").get(0).status());
+    }
+
+    @Test
+    void dueCheckInCompletesBeforeActiveLimit() {
+        Reservation due = checkedInReservationEndingAt(NOW.plusSeconds(45 * 60));
+        service.reserve("student-1", "R101", NOW.plusSeconds(60 * 60), NOW.plusSeconds(90 * 60));
+        service.reserve("student-1", "R101", NOW.plusSeconds(2 * 60 * 60), NOW.plusSeconds(150 * 60));
+        StudyRoomService afterEnd = serviceAt(due.end());
+
+        Reservation next = afterEnd.reserve("student-1", "R101",
+                NOW.plusSeconds(3 * 60 * 60), NOW.plusSeconds(210 * 60));
+
+        assertEquals(ReservationStatus.RESERVED, next.status());
+        assertEquals(ReservationStatus.COMPLETED,
+                repository.findReservationById(due.id()).orElseThrow().status());
+    }
+
+    @Test
+    void reservedRemainsReservedAfterEnd() {
+        Reservation reservation = service.reserve("student-1", "R101",
+                NOW.plusSeconds(15 * 60), NOW.plusSeconds(45 * 60));
+        StudyRoomService afterEnd = serviceAt(reservation.end().plusSeconds(1));
+
+        assertEquals(ReservationStatus.RESERVED, afterEnd.reservationsFor("student-1").get(0).status());
+    }
+
+    @Test
     void rejectsCancellationByAnotherStudent() {
         Reservation reservation = service.reserve("student-1", "R101",
                 NOW.plusSeconds(3600), NOW.plusSeconds(7200));
@@ -97,6 +149,15 @@ class StudyRoomServiceTest {
 
         assertThrows(IllegalArgumentException.class, () -> service.reserve("student-1", "R101",
                 NOW.plusSeconds(7 * 3600), NOW.plusSeconds(8 * 3600)));
+    }
+
+    private Reservation checkedInReservationEndingAt(Instant end) {
+        Reservation reservation = service.reserve("student-1", "R101", NOW.plusSeconds(15 * 60), end);
+        return service.checkIn("student-1", reservation.id());
+    }
+
+    private StudyRoomService serviceAt(Instant now) {
+        return new StudyRoomService(repository, new StandardReservationPolicy(), Clock.fixed(now, ZoneOffset.UTC));
     }
 
     private static final class MemoryRepository implements StudyRoomRepository {
