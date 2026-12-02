@@ -82,6 +82,6 @@ The consolidated [documentation PDF](docs/documentation.pdf) embeds the Reservat
 
 [Watch the Project Demo](https://ufv1974-my.sharepoint.com/:v:/g/personal/christopher_youssef_student_ufv_ca/IQCaURaPBHoTTLOTZLnuZv2QATZZQjopk9_OB-Fp-FKH6F4?e=VnBeJo)
 
-The [final contribution declaration](docs/CONTRIBUTION-DECLARATION.md) is a separate editable draft with a PDF export. Review the contribution summary, then complete the declaration fields yourself.
+The [final contribution declaration](docs/CONTRIBUTION-DECLARATION.md) is a separate editable draft with a PDF export. 
 
-The video is linked externally and is not included in the repository. Do not include private MongoDB credentials in submitted files.
+The video is linked externally and is not included in the repository.
