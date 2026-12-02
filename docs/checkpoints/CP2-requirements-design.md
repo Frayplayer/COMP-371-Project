@@ -1,61 +1,174 @@
-# Study Room Reservation System — CP2: Requirements and Design Refinement
+# COMP 371 Checkpoint 2 — Requirements, Design, and Architecture Review
 
-**Author:** Christopher Youssef
+## Project Identification
 
-**Student number:** 300197431
+| Item | Information |
+|---|---|
+| Project title | Study Room Reservation System |
+| Work mode | Individual |
+| Student | Christopher Youssef — 300197431 |
+| Git URL | https://github.com/Frayplayer/COMP-371-Project/tree/main |
+| Date | December 2, 2026 |
+| Clone/build status | Repository is available in the project workspace. `mvn clean test package` passes; eight service tests pass. |
 
-**Repository:** https://github.com/Frayplayer/COMP-371-Project
+Final contribution documentation is maintained separately from CP3 in `docs/CONTRIBUTION-DECLARATION.md` and its PDF export.
 
-**Stage:** CP2 — refinement of the CP1 baseline
+## What Changed Since CP1
 
-> **Carry-forward instruction:** CP2 is the second stage of the same final documentation set. Keep the CP1 problem, user scope, and design intent as the baseline; refine them into requirements and design evidence below. CP3 carries these requirements, models, and decisions into implementation status, verification, limitations, and the final contribution declaration. This file is an editable stage snapshot, not an extra report.
+CP1's study-room availability problem, individual console-project scope, and Java/Maven/MongoDB direction remain unchanged. The four initially proposed booking capabilities are refined below into seven feature identifiers, explicit business rules, two end-to-end use cases, and design evidence. The 15-minute inclusive check-in window is now specified. The repository and MongoDB adapter are implemented, but a live database connection has not been verified.
 
-## CP1 baseline carried forward
+## Current Feature List
 
-The problem remains finding and reserving suitable study rooms without booking conflicts. The four proposed capabilities remain room discovery/availability, reservation creation, viewing/cancellation, and check-in. The selected direction remains Java 21, Maven, MongoDB through `StudyRoomRepository`, and a console UI. CP2 makes the initial rule assumptions testable and documents the system structure that CP3 will verify.
+| ID | Feature | Priority | Status at CP2 |
+|---|---|---|---|
+| F1 | Browse rooms and room details. | Core | Implemented in console/service; MongoDB-backed catalog code is present. |
+| F2 | Find rooms available for an interval. | Core | Implemented; active interval conflicts are checked. |
+| F3 | Create a reservation. | Core | Implemented with time, student-limit, and room-conflict validation. |
+| F4 | View reservations for the entered student ID. | Core | Implemented. |
+| F5 | Cancel an eligible owned reservation. | Core | Implemented with ownership and lifecycle checks. |
+| F6 | Check in during the allowed window. | Core | Implemented; inclusive 15-minute boundaries are used. |
+| F7 | Seed and persist room/reservation data with MongoDB. | Supporting | MongoDB adapter and configuration implemented; live service connection remains unverified. |
 
-## Requirements baseline and acceptance evidence
+## Requirements and Use Cases
 
-| ID | Requirement refined from CP1 | Acceptance evidence carried into CP3 |
-|---|---|---|
-| FR-1 | List known rooms with ID, name, capacity, and features. | Console room listing and `Room` model. |
-| FR-2 | Find rooms with no active overlapping reservation for a proposed interval. | Availability use case; overlap/cancellation tests. |
-| FR-3 | Create a reservation for an existing room when time, student-limit, and availability rules pass. | Service/policy checks and booking tests. |
-| FR-4 | View reservations associated with the entered student ID and cancel an eligible owned reservation. | List/cancel use cases; lifecycle and ownership checks. |
-| FR-5 | Check in to an owned reservation within 15 minutes before or after its scheduled start. | State-transition boundary tests. |
-| NFR-1 | Persist room and reservation records in MongoDB through a repository abstraction. | `StudyRoomRepository` contract and MongoDB adapter; live check requires a configured database. |
-| NFR-2 | Build with JDK 21/Maven and run deterministic unit tests without MongoDB. | Maven compiler release 21 and in-memory repository tests. |
-| NFR-3 | Read MongoDB configuration from the process environment and commit no credentials. | README setup guidance and package review. |
+### Requirements carried forward
 
-### Rule refinements
+| ID | Requirement |
+|---|---|
+| FR-1 | List known rooms with ID, name, capacity, and features. |
+| FR-2 | Find rooms with no active overlapping reservation for a proposed interval. |
+| FR-3 | Create a reservation for an existing room if time, student-limit, and availability rules pass. |
+| FR-4 | List reservations associated with the entered student ID. |
+| FR-5 | Cancel an owned reservation when its state permits cancellation. |
+| FR-6 | Check in to an owned reservation only during the check-in window. |
+| NFR-1 | Build with Java 21/Maven and run deterministic unit tests without MongoDB. |
+| NFR-2 | Persist room/reservation data through a repository abstraction; read MongoDB settings from environment variables and commit no credentials. |
+
+### Business rules refined from CP1
 
 - Start must be strictly after the current time; end must be strictly after start.
-- A reservation may last no more than four hours.
+- Maximum reservation duration is four hours.
 - A student may hold at most three active (`RESERVED` or `CHECKED_IN`) reservations.
-- Same-room active reservations overlap when `existing.start < requested.end` and `existing.end > requested.start`; adjacent slots are allowed.
-- Check-in is accepted inclusively from 15 minutes before through 15 minutes after start.
-- Only `RESERVED` reservations can be cancelled or checked in. Student ID is not authentication.
+- Same-room active bookings overlap when `existing.start < requested.end` and `existing.end > requested.start`; adjacent bookings are allowed.
+- Check-in is permitted inclusively from 15 minutes before to 15 minutes after the scheduled start.
+- Only a `RESERVED` booking may be cancelled or checked in. The entered student ID is a label, not authentication.
 
-## Use cases carried into the design
+### Use Case UC-1 — Reserve an available room
 
-1. **Browse / availability:** select a future interval and see rooms with no active overlap.
-2. **Reserve:** select an existing room and interval; validate booking policy and conflict rules, then persist a `RESERVED` booking.
-3. **Manage reservation:** view bookings for the entered student ID or cancel an owned reservation in a cancellable state.
-4. **Check in:** check in to an owned reservation during the inclusive 15-minute window.
+**Primary actor:** Student
 
-## Architecture and design decisions
+**Preconditions:** The application is running; a room and future interval are supplied; MongoDB must be reachable for interactive persistence.
 
-Detailed package and class diagrams, booking sequence, lifecycle model, and design decision record are maintained in the final consolidated document, especially sections 5–10. They are the authoritative design baseline for CP3; keep this stage synchronized if the design changes.
+**Main success flow**
 
-- **Repository:** `StudyRoomRepository` gives the application a storage-independent query/save boundary; `MongoStudyRoomRepository` owns MongoDB documents, indexes, and room seeding.
-- **Strategy:** `ReservationPolicy` and `StandardReservationPolicy` isolate replaceable booking rules from use-case orchestration.
-- **State:** `ReservationState` implementations govern legal reservation lifecycle operations instead of distributing transition checks across the console.
-- **Console:** chosen for a compact individual project focused on domain behavior and persistence.
+1. Student chooses the reserve option and selects a room and start/end time.
+2. Console passes the entered student ID, room ID, and interval to `StudyRoomService`.
+3. Service confirms the room exists, loads the student's reservations, and asks `ReservationPolicy` to validate the interval and active-booking limit.
+4. Service checks for active reservations overlapping the same room and interval.
+5. With all checks passed, service creates a `RESERVED` reservation and asks the repository to save it.
+6. Console displays the reservation ID, room, interval, and status.
 
-## CP2 status and handoff into CP3
+**Alternatives and failures**
 
-The refined baseline is reflected in the current implementation and test suite: room listing/search, booking, reservation listing/cancellation, and check-in are implemented; service tests exercise booking, conflict rejection, policy limits, ownership, cancellation, and check-in boundaries. MongoDB persistence is implemented, but live integration remains a CP3 readiness item because it requires a reachable MongoDB instance.
+- Unknown room: service rejects the request; no reservation is saved.
+- Invalid/non-future interval, duration over four hours, or active-booking limit reached: policy rejects the request.
+- Active overlap: request is rejected; adjacent intervals remain valid.
+- MongoDB unavailable: interactive startup or persistence fails explicitly; no successful persistence is claimed.
 
-**Changes from CP1:** the four capabilities and technology remain; assumptions were made precise as FR/NFR acceptance requirements and the rule boundaries above. No feature scope was added.
+### Use Case UC-2 — Cancel an owned reservation
 
-**CP3 carries forward:** this requirements table, use cases, architecture and pattern choices, plus any deviations and evidence, into the final integrated documentation.
+**Primary actor:** Student
+
+**Preconditions:** A reservation exists; the student has its ID; the entered student ID is used as the ownership label.
+
+**Main success flow**
+
+1. Student selects the cancel option and enters a reservation ID.
+2. `StudyRoomService` loads the reservation and verifies its stored student ID matches the entered ID.
+3. The reservation's current state permits cancellation.
+4. The service changes the reservation to `CANCELLED` and asks the repository to save it.
+5. Console displays the updated status; the cancelled interval no longer blocks availability.
+
+**Alternatives and failures**
+
+- Missing reservation or mismatched student ID: the action is rejected and no update is saved.
+- The reservation is already checked in or otherwise in a non-cancellable state: explicitly rejected.
+- Database unavailable during the operation: persistence is not reported as successful.
+
+Room listing, availability search, viewing reservations, and check-in remain separate supported features; their behavior and acceptance tests are summarized in the feature and traceability sections.
+
+## Domain Model
+
+`Room` stores room identity, name, capacity, and features. `Reservation` stores reservation/student/room IDs, start/end instants, and lifecycle status. `ReservationState` controls allowed lifecycle actions. `ReservationPolicy` owns booking-time and student-limit rules. Student is an entered identity label, not a separately authenticated account.
+
+![Study room reservation domain model](../diagrams/domain-model.svg)
+
+Editable source: [domain-model.mmd](../diagrams/domain-model.mmd).
+
+## Current Dynamic UML
+
+### Reservation sequence
+
+![Reservation creation sequence](../diagrams/booking-sequence.svg)
+
+Editable source: [booking-sequence.mmd](../diagrams/booking-sequence.mmd).
+
+### Reservation activity and lifecycle
+
+![Reservation activity workflow](../diagrams/booking-activity.svg)
+
+Editable source: [booking-activity.mmd](../diagrams/booking-activity.mmd). The lifecycle is also shown in [reservation-state.svg](../diagrams/reservation-state.svg) with source [reservation-state.mmd](../diagrams/reservation-state.mmd).
+
+## Proposed Architecture and Package View
+
+The console entry point (`edu.comp371.studyroom.Main`) handles user input and wires dependencies. `application` contains `StudyRoomService` and booking policy. `domain` contains room/reservation models and state behavior. `repository` contains the storage contract and MongoDB adapter. Tests use an in-memory implementation of the repository contract.
+
+![Package architecture](../diagrams/package-architecture.svg)
+
+Editable source: [package-architecture.mmd](../diagrams/package-architecture.mmd).
+
+## Repository Boundary
+
+- **Persisted room fields:** room ID (`_id`), name, capacity, and features. The adapter upserts three default rooms (`R101`, `R202`, `R303`) when initialized.
+- **Persisted reservation fields:** reservation ID (`_id`), student ID label, room ID, start/end dates, and status.
+- **Abstraction:** `StudyRoomRepository` exposes room/reservation queries and reservation saving without MongoDB types in the application contract.
+- **MongoDB implementation:** `MongoStudyRoomRepository` maps collections/documents, seeds rooms, creates query indexes, and performs active-overlap searches.
+- **Connection status:** environment variables are implemented (`MONGODB_URI`, `MONGODB_DATABASE`); live connection and persistence across restarts are not verified in the available environment.
+
+## Candidate Design Patterns (Provisional Reasoning)
+
+These were proposed in CP1 and now appear in the implementation; CP3 will record them as actually implemented and note any differences.
+
+- **Repository:** isolates MongoDB document/query details from application behavior and permits an in-memory test double.
+- **Strategy:** `ReservationPolicy` makes booking rules a replaceable policy rather than embedding them in console or persistence code.
+- **State:** `ReservationState` delegates cancellation/check-in behavior to the reservation's current lifecycle state.
+
+## Implementation Progress
+
+- Java 21-targeted Maven project and console composition root are present.
+- F1–F6 are implemented in service/console workflows; eight JUnit service tests cover distinct success and rejection behavior.
+- `StudyRoomRepository` and the MongoDB adapter implement F7, including seed data, serialization, indexes, and environment-based connection settings.
+- Tests use an in-memory repository and do not require a live MongoDB instance.
+- Integration limitation: no live MongoDB connection/smoke test is available, so persistence across restarts is not claimed.
+
+## Main Feedback Request
+
+Please review whether the requirements/use cases and selected console/MongoDB architecture are sufficiently scoped for the individual project, and whether the explicit live-database verification limitation needs additional course-specific evidence.
+
+## Questions for Instructor
+
+
+## Before Submitting
+
+- [x] CP1 scope is carried forward and changes are stated.
+- [x] Requirements, two detailed use cases, domain model, dynamic UML, architecture, repository boundary, and provisional pattern rationale are documented.
+- [x] MongoDB verification status is distinguished from implementation status.
+- [ ] Resolve any instructor feedback recorded below.
+
+## Instructor Review
+
+**Feedback:**
+
+**Required changes:**
+
+**Date:**

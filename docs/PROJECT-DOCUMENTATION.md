@@ -16,9 +16,9 @@
 |---|---|---|
 | **CP1 — Proposal baseline** | Problem, user goal, four-feature scope, proposed Java/Maven/MongoDB direction, repository/Strategy/State approach, and initial rule assumptions. | CP2 retains the problem and scope, turns the assumptions into identified acceptance requirements, and refines the design. |
 | **CP2 — Requirements and design refinement** | FR/NFR baseline, rule boundaries, use cases, architecture and class relationships, repository responsibilities, pattern rationale, and integration status. | CP3 checks the same baseline against the implemented system and records verification, limitations, and any deviation. |
-| **CP3 — Integrated final stage** | Implementation alignment, build/test and package evidence, MongoDB readiness caveat, known limitations, and individual contribution declaration. | This consolidated document brings the proposal, requirements, UML, design rationale, implementation evidence, and traceability together as the final documentation. |
+| **CP3 — Integrated final stage** | Feature implementation status, build/test evidence, MongoDB readiness caveat, traceability, remaining issues, and demonstration readiness. | This consolidated document brings the proposal, requirements, UML, design rationale, implementation evidence, and traceability together as the final documentation. The contribution declaration is a separate artifact. |
 
-The editable stage snapshots are `docs/checkpoints/CP1-proposal.md`, `CP2-requirements-design.md`, and `CP3-working-system.md`; corresponding PDF exports sit beside them. Their progression is summarized above so the final PDF remains the authoritative whole-project account.
+The editable stage snapshots are `docs/checkpoints/CP1-proposal.md`, `CP2-requirements-design.md`, and `CP3-working-system.md`; corresponding PDF exports sit beside them. The separate editable [contribution declaration](CONTRIBUTION-DECLARATION.md) and its PDF are provided for review and completion. Their progression is summarized above so the final PDF remains the authoritative whole-project account.
 
 ## 1. Purpose and scope
 
@@ -316,6 +316,6 @@ Final local verification used Java 22 and Maven 3.9.9; `pom.xml` targets Java re
 
 Known limitations: student IDs are unauthenticated; seed room metadata is fixed in source; concurrency races between availability check and save are not prevented with a transaction or unique slot constraint; no automatic transition to `COMPLETED`; timezone behavior follows the local machine. These are explicit prototype boundaries rather than claims of production readiness.
 
-## 14. Individual contribution declaration
+## 14. Contribution declaration
 
-I, **Christopher Youssef**, student number **300197431**, declare that this is my individual COMP 371 project. Complete the accurate personal-work and course-required assistance disclosures in the final-stage declaration in [CP3](checkpoints/CP3-working-system.md) before submission.
+The official-style contribution declaration is provided separately at [CONTRIBUTION-DECLARATION.md](CONTRIBUTION-DECLARATION.md) and `CONTRIBUTION-DECLARATION.pdf`. Its editable draft summarizes the project artifacts for the student's review; the student must confirm its accuracy and complete the declaration name/date fields.

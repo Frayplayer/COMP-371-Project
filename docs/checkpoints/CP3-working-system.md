@@ -1,42 +1,116 @@
-# Study Room Reservation System — CP3: Integrated Final Stage
+# COMP 371 Checkpoint 3 — Working System and Integration Review
 
-**Author:** Christopher Youssef
+## Project Identification
 
-**Student number:** 300197431
-
-**Repository:** https://github.com/Frayplayer/COMP-371-Project
-
-**Stage:** CP3 — implementation, integration, and final readiness
-
-> **Carry-forward instruction:** CP3 completes the single project documentation set begun in CP1. Preserve the CP1 problem/scope baseline and the CP2 requirement/design baseline; record implementation evidence and any deviations here. The consolidated `docs/PROJECT-DOCUMENTATION.md` is the final assembled and refined document from CP1 through CP3, not a fourth report. CP1–CP3 remain editable stage snapshots for showing progression.
-
-## Carried-forward baseline
-
-The final system retains CP1's four capabilities (room discovery/availability, reservation creation, viewing/cancellation, check-in), Java 21/Maven, MongoDB persistence through a repository boundary, and console interface. It implements CP2's requirements: future starts, positive durations up to four hours, no overlapping active reservations, at most three active reservations per student, and check-in within the 15-minute window.
-
-## Integrated system and design
-
-`Main` connects the console UI to `StudyRoomService`; `ReservationPolicy`/`StandardReservationPolicy` apply booking rules; `Reservation` and its State objects enforce lifecycle operations; `StudyRoomRepository` separates application logic from `MongoStudyRoomRepository`. The consolidated final document contains the carried-forward requirements, use cases, UML models, architecture, design decision record, MongoDB model/configuration, and requirement-to-test traceability.
-
-## Verification and readiness evidence
-
-| Check | Verified result |
+| Item | Information |
 |---|---|
-| JDK used in this environment | Java 22; Maven compilation is configured with Java release 21. |
-| Maven used for verification | Maven 3.9.9. |
-| `mvn clean test package` | BUILD SUCCESS; 8 tests, 0 failures, 0 errors, 0 skipped. |
-| MongoDB interactive smoke test | Not run: no `mongod` executable/service and `localhost:27017` is unreachable in the verification environment. |
-| ZIP integrity/content | Valid archive; includes source, tests, README, Maven configuration, final docs, and editable/PDF CP1–CP3; excludes generated build output and secrets. |
+| Project title | Study Room Reservation System |
+| Work mode | Individual |
+| Student | Christopher Youssef — 300197431 |
+| Git URL | https://github.com/Frayplayer/COMP-371-Project/tree/main |
+| Date | December 2, 2026 |
 
-These are environment-specific checks. Repeat with JDK 21 and a reachable local/Atlas MongoDB before demonstrating live persistence. Set MongoDB configuration in the local process environment or secret manager; never enter credential-bearing values into this document or archive.
+This is the integrated implementation stage of the same project documentation begun in CP1 and refined in CP2. The separate final contribution declaration is provided in `docs/CONTRIBUTION-DECLARATION.md`; it is not part of CP3.
 
-## Deviations and remaining readiness items
+## Feature Completion Status
 
-- CP1 and CP2 scope and technology choices were retained; rule assumptions were refined into CP2 acceptance requirements and implemented as stated.
-- Live MongoDB integration has not been demonstrated; this is an environment limitation, not a claim of a passing database smoke test.
-- User-supplied local/Atlas connection values must remain private and are intentionally not included.
-- Demo video is not included or claimed: [FILL IN: demo URL if recorded and permitted, otherwise "Not provided"].
+| ID | Feature | Status | Evidence / limitation |
+|---|---|---|---|
+| F1 | Browse rooms and room details. | Complete in code | Console calls the service; MongoDB adapter seeds three default rooms. Live DB output is unverified. |
+| F2 | Find rooms available for an interval. | Complete | Strict active-reservation overlap query; service tests cover availability and cancellation release. |
+| F3 | Create a reservation. | Complete | Service, policy, and repository flow; tests cover success, overlap, duration, and active limit. |
+| F4 | View reservations for entered student ID. | Complete in code | Service/repository query by student ID; a live database walkthrough is unverified. |
+| F5 | Cancel an eligible owned reservation. | Complete | Ownership/state checks and persistence path; tests cover cancellation and ownership rejection. |
+| F6 | Check in during the allowed window. | Complete | State transition and inclusive window; tests cover boundary acceptance and outside-window rejection. |
+| F7 | Seed and persist room/reservation data with MongoDB. | Implemented; live readiness unverified | MongoDB adapter, collections, indexes, seed, and environment configuration exist; no live smoke test or persistence-across-restarts confirmation. |
 
-## Final stage closeout
+## Current Architecture and Changes Since CP2
 
-The CP1 proposal and CP2 requirements/design have been carried forward into the consolidated final documentation and checked against the implemented system. The stage Markdown files and their PDF exports preserve that progression; `docs/documentation.pdf` is the final consolidated artifact.
+The architecture remains as designed in CP2: `Main` is the console/composition root, `StudyRoomService` coordinates use cases, `ReservationPolicy` and `ReservationState` isolate policy/lifecycle behavior, and `StudyRoomRepository` separates application logic from MongoDB. No architectural change was required after integration; the principal CP2-to-CP3 change is that the planned service and MongoDB adapter now exist and automated service behavior is verified.
+
+![Current package architecture](../diagrams/package-architecture.svg)
+
+The class diagram is available as [design-class-diagram.svg](../diagrams/design-class-diagram.svg); the booking interaction is shown in [booking-sequence.svg](../diagrams/booking-sequence.svg).
+
+## Design Patterns Actually Implemented
+
+- **Repository:** `StudyRoomRepository` is the application-facing contract; `MongoStudyRoomRepository` implements MongoDB persistence. Tests use an in-memory implementation.
+- **Strategy:** `ReservationPolicy` is injected into `StudyRoomService`; `StandardReservationPolicy` validates future intervals, the four-hour duration maximum, and the three-active-reservation limit.
+- **State:** `Reservation` delegates lifecycle status, cancellation, and check-in behavior to state objects from `ReservationStates`.
+
+These match CP2's candidate-pattern reasoning. No pattern change was needed. `COMPLETED` is a persisted status vocabulary value with no implemented transition in this release.
+
+## MongoDB Persistence Readiness
+
+| Readiness check | Status | Evidence |
+|---|---|---|
+| MongoDB repository contract and adapter implemented | [x] | `StudyRoomRepository`, `MongoStudyRoomRepository`. |
+| URI/database are environment-configurable | [x] | `MONGODB_URI`, `MONGODB_DATABASE`; no credentials are committed. |
+| Room and reservation collections/mapping defined | [x] | Adapter maps `rooms` and `reservations`; room seed upserts R101, R202, R303. |
+| Queries/indexes for student and room intervals defined | [x] | Student index and room/start/end index; active overlap query uses strict interval bounds. |
+| Live MongoDB connection smoke test completed | [ ] | Not run: MongoDB service was unavailable and `localhost:27017` was unreachable in the verification environment. |
+| Create, close, restart, and reload persistence verified | [ ] | Not verified; do not infer durability from the adapter implementation alone. |
+
+**Data represented for persistence**
+
+- `rooms`: room ID, name, capacity, and feature list.
+- `reservations`: reservation ID, student ID label, room ID, start/end timestamps, and status.
+
+The adapter implements these mappings, but actual persisted records and persistence across application restarts have not been observed in a live database.
+
+## Automated Test Status
+
+`mvn clean test package` succeeds with eight JUnit service tests (0 failures, 0 errors, 0 skipped). The tests use an in-memory repository and run without MongoDB.
+
+| Meaningful behavior | Test evidence |
+|---|---|
+| Reserving a room creates a `RESERVED` booking and makes the interval unavailable. | `createsReservationAndMakesRoomUnavailable` |
+| Overlapping active reservations are rejected. | `rejectsOverlappingReservation` |
+| Booking longer than four hours is rejected. | `rejectsReservationLongerThanFourHours` |
+| Cancelling releases the room interval. | `cancellationReleasesTimeSlot` |
+| Ownership is checked before cancellation. | `rejectsCancellationByAnotherStudent` |
+| Check-in window and state change are enforced. | `acceptsCheckInAtStartOfCheckInWindow`, `rejectsCheckInOutsideWindow` |
+| Three-active-reservation limit is enforced. | `enforcesThreeActiveReservationsPerStudent` |
+
+## Build and Integration Readiness
+
+- Java 21 is the configured compiler release; verification in this environment used Java 22 and Maven 3.9.9.
+- `mvn clean test package` passes; tests do not require a live MongoDB instance.
+- `mvn exec:java` is the documented interactive launch command and requires reachable MongoDB at startup.
+- MongoDB connection and cross-restart persistence remain unverified; this is the principal integration readiness gap.
+- Configuration uses environment variables and the repository contains no committed MongoDB credentials.
+
+## Traceability Sample
+
+| Feature / requirement | Use case and design/UML | Implementation | Test / evidence |
+|---|---|---|---|
+| F2 / FR-2: find available rooms without active overlap. | UC-1 reservation availability check; [booking sequence](../diagrams/booking-sequence.svg); strict interval rule. | `StudyRoomService.findAvailableRooms`; `MongoStudyRoomRepository.findOverlappingReservations`. | `createsReservationAndMakesRoomUnavailable`; `cancellationReleasesTimeSlot`. |
+| F3 / FR-3: reserve only when rules pass. | UC-1; [booking activity](../diagrams/booking-activity.svg); `ReservationPolicy` Strategy and reservation lifecycle. | `StudyRoomService.reserve`; `StandardReservationPolicy`; `StudyRoomRepository.saveReservation`. | `rejectsReservationLongerThanFourHours`; `rejectsOverlappingReservation`; `enforcesThreeActiveReservationsPerStudent`. |
+
+## Remaining Issues (Ranked)
+
+1. **High — Live MongoDB integration evidence:** connect to a configured local/Atlas service, create and reload a reservation, and record the result. Not yet verified in this environment.
+2. **Medium — Concurrency:** current read/check/save flow does not prevent simultaneous conflicting requests.
+3. **Low — Prototype identity:** student ID is a label, not authentication; this is explicitly outside the project scope.
+4. **Low — Demonstration artifact:** no demo video/URL has been provided.
+
+## Final-Week Plan
+
+1. When a MongoDB service is available, run the documented console workflow and verify a reservation can be read after restarting the application.
+2. Re-run `mvn clean test package` and confirm the submission ZIP contains current docs, diagrams, editable stages, and final PDFs.
+3. If a demonstration is required, record the room browse, availability, reservation, cancellation, and check-in paths using non-secret configuration.
+
+## Demonstration Readiness
+
+The console workflows and automated service tests are ready for a walkthrough. A live demonstration of MongoDB-backed persistence is conditional on access to a reachable database. No recording or video URL is included or claimed.
+
+## Questions for Instructor
+
+
+## Instructor Review
+
+**Feedback:**
+
+**Required changes:**
+
+**Date:**

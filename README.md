@@ -63,14 +63,17 @@ src/main/java/edu/comp371/studyroom/
   repository/                       Repository contract and MongoDB implementation
 src/test/java/                      JUnit 5 application/service tests (no MongoDB required)
 docs/
-  checkpoints/                      Editable CP1, CP2, and CP3 templates and PDF exports
+  checkpoints/                      Official-structure CP1, CP2, and CP3 stages (Markdown and PDF)
   diagrams/                          Mermaid sources and rendered SVG diagrams
   documentation.pdf                 Consolidated final documentation
   PROJECT-DOCUMENTATION.md          Requirements, use cases, UML, architecture, decisions, traceability
+  CONTRIBUTION-DECLARATION.md/.pdf  Editable final contribution declaration and review copy
 ```
 
 ## Design and verification
 
 The Repository abstraction isolates persistence. `StandardReservationPolicy` is a Strategy for variable booking rules, and the reservation lifecycle is modeled with the State pattern (`RESERVED`, `CHECKED_IN`, `CANCELLED`, `COMPLETED`). See [project documentation](docs/PROJECT-DOCUMENTATION.md) for diagrams, decisions, and requirement-to-test traceability.
+
+The [final contribution declaration](docs/CONTRIBUTION-DECLARATION.md) is a separate editable draft with a PDF export. Review the contribution summary, then complete the declaration fields yourself.
 
 The demo video is not included. Do not include private MongoDB credentials in submitted files.
