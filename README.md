@@ -2,7 +2,7 @@
 
 An individual COMP 371 course project: a Java 21 console application for discovering study rooms, checking time-slot availability, booking and managing reservations, and checking in. MongoDB stores rooms and reservations; an application-facing repository interface keeps the domain and tests independent of the database driver.
 
-**Project repository:** https://github.com/Frayplayer/COMP-371-Project
+**Project repository (main):** https://github.com/Frayplayer/COMP-371-Project/tree/main
 
 **Author:** Chritopher Youssef — **Student number:** 300197431
 
