@@ -38,10 +38,10 @@ Not applicable — this is an individual project. No team-member percentages are
 
 ## 5. Declaration
 
-**Declaration text — review for accuracy before completing:**
+**Declaration:**
 
-I declare that this submission reflects my individual work, except for any assistance or sources that I have disclosed as required by the course. I have reviewed the contribution summary and understanding check above and confirm that they accurately describe my work.
+I confirm that the information above is accurate to the best of my knowledge and that I can explain the major design and operation of the submitted project.
 
-**Name / signature:** ______________________________________________
+**Name:** Christopher Youssef
 
-**Date:** ____________________
+**Date:** 2026-12-02
