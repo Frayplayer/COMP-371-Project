@@ -21,7 +21,7 @@ Review and edit these project-evidence summaries so they accurately describe you
 | Design / architecture | The documented design separates console, application, domain, and repository responsibilities. `StudyRoomRepository` is the persistence boundary; Strategy and State patterns are represented in the implementation. |
 | Implementation | The repository contains a Java 21-targeted Maven console system with room browsing, availability search, reservation creation/listing/cancellation, and check-in workflows. |
 | Persistence / testing / integration | `MongoStudyRoomRepository` maps room and reservation records, seeds rooms, creates indexes, and reads connection settings from environment variables. Eight JUnit service tests use an in-memory repository. Live MongoDB connectivity and persistence across restarts have not been verified. |
-| Documentation / demonstration | The repository contains the consolidated final documentation, CP1–CP3 stage documents and PDFs, diagram sources/exports, and a submission ZIP. A demo recording or URL has not been provided. |
+| Documentation / demonstration | The repository contains the consolidated final documentation, CP1–CP3 stage documents and PDFs, diagram sources/exports, and a submission ZIP. The README links to the Project Demo video supplied by the student; its contents were not independently reviewed here. |
 
 ## 3. Understanding Check
 

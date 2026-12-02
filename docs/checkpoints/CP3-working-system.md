@@ -103,7 +103,7 @@ The adapter implements these mappings, but actual persisted records and persiste
 1. **High — Live MongoDB integration evidence:** connect to a configured local/Atlas service, create and reload a reservation, and record the result. Not yet verified in this environment.
 2. **Medium — Concurrency:** current read/check/save flow does not prevent simultaneous conflicting requests.
 3. **Low — Prototype identity:** student ID is a label, not authentication; this is explicitly outside the project scope.
-4. **Low — Demonstration artifact:** no demo video/URL has been provided.
+4. **Low — Video content verification:** a Project Demo video link is provided in the README; this project update did not review the video contents.
 
 ## Final-Week Plan
 
@@ -113,7 +113,7 @@ The adapter implements these mappings, but actual persisted records and persiste
 
 ## Demonstration Readiness
 
-The console workflows and automated service tests are ready for a walkthrough. A live demonstration of MongoDB-backed persistence is conditional on access to a reachable database. No recording or video URL is included or claimed.
+The console workflows and automated service tests are ready for a walkthrough. The README links to the Project Demo video. A live demonstration of MongoDB-backed persistence and persistence across restarts remain unverified and require a reachable database.
 
 ## Questions for Instructor
 
