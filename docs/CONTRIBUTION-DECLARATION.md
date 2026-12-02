@@ -38,7 +38,8 @@ Not applicable — this is an individual project. No team-member percentages are
 
 ## 5. Declaration
 
-**Declaration text — review for accuracy before completing:**  
+**Declaration text — review for accuracy before completing:**
+
 I declare that this submission reflects my individual work, except for any assistance or sources that I have disclosed as required by the course. I have reviewed the contribution summary and understanding check above and confirm that they accurately describe my work.
 
 **Name / signature:** ______________________________________________
