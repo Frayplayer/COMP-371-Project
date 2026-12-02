@@ -113,11 +113,19 @@ Editable source: [domain-model.mmd](../diagrams/domain-model.mmd).
 
 Editable source: [booking-sequence.mmd](../diagrams/booking-sequence.mmd).
 
-### Reservation activity and lifecycle
+### Reservation activity
 
 ![Reservation activity workflow](../diagrams/booking-activity.svg)
 
-Editable source: [booking-activity.mmd](../diagrams/booking-activity.mmd). The lifecycle is also shown in [reservation-state.svg](../diagrams/reservation-state.svg) with source [reservation-state.mmd](../diagrams/reservation-state.mmd).
+Editable source: [booking-activity.mmd](../diagrams/booking-activity.mmd).
+
+### Reservation state lifecycle
+
+The lifecycle below reflects the implemented `ReservationStates`: only cancellation or an in-window check-in leaves `RESERVED`. `COMPLETED` is a persisted status value with no incoming transition in this release.
+
+![Implemented reservation state model](../diagrams/reservation-state.svg)
+
+Editable source: [reservation-state.mmd](../diagrams/reservation-state.mmd).
 
 ## Proposed Architecture and Package View
 

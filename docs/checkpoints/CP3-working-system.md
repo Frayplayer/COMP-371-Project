@@ -40,6 +40,14 @@ The class diagram is available as [design-class-diagram.svg](../diagrams/design-
 
 These match CP2's candidate-pattern reasoning. No pattern change was needed. `COMPLETED` is a persisted status vocabulary value with no implemented transition in this release.
 
+## Reservation State Model
+
+The lifecycle model below matches `ReservationStates`: new reservations enter `RESERVED`, then may be cancelled or checked in. Check-in is allowed inclusively from 15 minutes before to 15 minutes after the scheduled start. `CHECKED_IN` and `CANCELLED` reject further lifecycle actions. `COMPLETED` is a persisted status value with no transition into it in this release.
+
+![Implemented reservation state model](../diagrams/reservation-state.svg)
+
+Editable source: [reservation-state.mmd](../diagrams/reservation-state.mmd).
+
 ## MongoDB Persistence Readiness
 
 | Readiness check | Status | Evidence |
@@ -86,6 +94,7 @@ The adapter implements these mappings, but actual persisted records and persiste
 |---|---|---|---|
 | F2 / FR-2: find available rooms without active overlap. | UC-1 reservation availability check; [booking sequence](../diagrams/booking-sequence.svg); strict interval rule. | `StudyRoomService.findAvailableRooms`; `MongoStudyRoomRepository.findOverlappingReservations`. | `createsReservationAndMakesRoomUnavailable`; `cancellationReleasesTimeSlot`. |
 | F3 / FR-3: reserve only when rules pass. | UC-1; [booking activity](../diagrams/booking-activity.svg); `ReservationPolicy` Strategy and reservation lifecycle. | `StudyRoomService.reserve`; `StandardReservationPolicy`; `StudyRoomRepository.saveReservation`. | `rejectsReservationLongerThanFourHours`; `rejectsOverlappingReservation`; `enforcesThreeActiveReservationsPerStudent`. |
+| F5/F6 / FR-5/FR-6: cancel or check in only from the allowed state/window. | [Reservation state model](../diagrams/reservation-state.svg); `ReservationState` State pattern. | `Reservation.cancel` / `Reservation.checkIn`; `ReservationStates.Reserved`. | `cancellationReleasesTimeSlot`; `acceptsCheckInAtStartOfCheckInWindow`; `rejectsCheckInOutsideWindow`. |
 
 ## Remaining Issues (Ranked)
 

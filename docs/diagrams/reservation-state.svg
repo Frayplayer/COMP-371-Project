@@ -1,20 +1,36 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="600" viewBox="0 0 1100 600" role="img"><title>Reservation lifecycle state diagram</title><desc>A reservation begins reserved and may be cancelled or checked in within the fifteen-minute window. Checked-in and cancelled have no further supported transitions; completed is a stored enum without implementation.</desc><defs><marker id="arrow" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0 0 L10 4 L0 8 z" fill="#506579"/></marker><marker id="blueArrow" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0 0 L10 4 L0 8 z" fill="#245b83"/></marker></defs><rect width="100%" height="100%" fill="white"/>
-<text x="40" y="42" font-family="Arial,sans-serif" font-size="25" font-weight="bold" fill="#16324f" text-anchor="start">Reservation lifecycle</text>
-<circle cx="45" cy="250" r="11" fill="#16324f"/>
-<rect x="90" y="200" width="230" height="100" rx="10" fill="#f4f7fa" stroke="#245b83" stroke-width="2"/><path d="M90 238 H320" stroke="#245b83" stroke-width="2"/>
-<text x="102" y="226" font-family="Arial,sans-serif" font-size="17" font-weight="bold" fill="#16324f" text-anchor="start">RESERVED</text>
-<rect x="440" y="90" width="250" height="100" rx="10" fill="#eaf5ee" stroke="#245b83" stroke-width="2"/><path d="M440 128 H690" stroke="#245b83" stroke-width="2"/>
-<text x="452" y="116" font-family="Arial,sans-serif" font-size="17" font-weight="bold" fill="#16324f" text-anchor="start">CHECKED_IN</text>
-<rect x="440" y="320" width="250" height="100" rx="10" fill="#fff0ef" stroke="#245b83" stroke-width="2"/><path d="M440 358 H690" stroke="#245b83" stroke-width="2"/>
-<text x="452" y="346" font-family="Arial,sans-serif" font-size="17" font-weight="bold" fill="#16324f" text-anchor="start">CANCELLED</text>
-<rect x="820" y="200" width="235" height="100" rx="10" fill="#fff7e6" stroke="#245b83" stroke-width="2"/><path d="M820 238 H1055" stroke="#245b83" stroke-width="2"/>
-<text x="832" y="226" font-family="Arial,sans-serif" font-size="17" font-weight="bold" fill="#16324f" text-anchor="start">COMPLETED*</text>
-<path d="M56 250 L88 250" fill="none" stroke="#506579" stroke-width="2" marker-end="url(#arrow)"/>
-<text x="72.0" y="242.0" font-family="Arial,sans-serif" font-size="12" font-weight="normal" fill="#506579" text-anchor="middle">create</text>
-<path d="M320 220 L440 145" fill="none" stroke="#506579" stroke-width="2" marker-end="url(#arrow)"/>
-<text x="380.0" y="174.5" font-family="Arial,sans-serif" font-size="12" font-weight="normal" fill="#506579" text-anchor="middle">check-in +/- 15 min</text>
-<path d="M320 280 L440 365" fill="none" stroke="#506579" stroke-width="2" marker-end="url(#arrow)"/>
-<text x="380.0" y="314.5" font-family="Arial,sans-serif" font-size="12" font-weight="normal" fill="#506579" text-anchor="middle">cancel</text>
-<text x="45" y="490" font-family="Arial,sans-serif" font-size="14" font-weight="normal" fill="#506579" text-anchor="start">* Persisted enum only; no code transitions in this release.</text>
-<text x="45" y="535" font-family="Arial,sans-serif" font-size="15" font-weight="normal" fill="#506579" text-anchor="start">Only RESERVED accepts cancel/check-in; invalid lifecycle operations report an explicit error.</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="760" viewBox="0 0 1280 760" role="img">
+<title>Implemented reservation state model</title>
+<desc>A newly created reservation enters RESERVED. It can transition to CHECKED_IN when the current time is inclusively within fifteen minutes of its start, or to CANCELLED. CHECKED_IN and CANCELLED reject further lifecycle actions. COMPLETED is a persisted status value with no implemented incoming transition.</desc>
+<defs><marker id="arrow" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0 0 L10 4 L0 8 z" fill="#506579"/></marker></defs>
+<rect width="100%" height="100%" fill="white"/>
+<text x="44" y="52" font-family="Arial,sans-serif" font-size="28" font-weight="bold" fill="#16324f">Reservation state model (implemented)</text>
+<circle cx="64" cy="320" r="13" fill="#16324f"/>
+<rect x="125" y="245" width="310" height="150" rx="12" fill="#f4f7fa" stroke="#245b83" stroke-width="2"/>
+<path d="M125 292 H435" stroke="#245b83" stroke-width="2"/>
+<text x="145" y="276" font-family="Arial,sans-serif" font-size="20" font-weight="bold" fill="#16324f">RESERVED</text>
+<text x="145" y="328" font-family="Arial,sans-serif" font-size="16" fill="#506579">Initial state after a valid</text>
+<text x="145" y="353" font-family="Arial,sans-serif" font-size="16" fill="#506579">reservation is created.</text>
+<rect x="650" y="130" width="310" height="150" rx="12" fill="#eaf5ee" stroke="#245b83" stroke-width="2"/>
+<path d="M650 177 H960" stroke="#245b83" stroke-width="2"/>
+<text x="670" y="161" font-family="Arial,sans-serif" font-size="20" font-weight="bold" fill="#16324f">CHECKED_IN</text>
+<text x="670" y="213" font-family="Arial,sans-serif" font-size="16" fill="#506579">Terminal for supported</text>
+<text x="670" y="238" font-family="Arial,sans-serif" font-size="16" fill="#506579">lifecycle actions.</text>
+<rect x="650" y="370" width="310" height="150" rx="12" fill="#fff0ef" stroke="#245b83" stroke-width="2"/>
+<path d="M650 417 H960" stroke="#245b83" stroke-width="2"/>
+<text x="670" y="401" font-family="Arial,sans-serif" font-size="20" font-weight="bold" fill="#16324f">CANCELLED</text>
+<text x="670" y="453" font-family="Arial,sans-serif" font-size="16" fill="#506579">Terminal for supported</text>
+<text x="670" y="478" font-family="Arial,sans-serif" font-size="16" fill="#506579">lifecycle actions.</text>
+<path d="M77 320 L122 320" fill="none" stroke="#506579" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="99" y="305" font-family="Arial,sans-serif" font-size="14" fill="#506579" text-anchor="middle">create</text>
+<path d="M435 278 C510 278 550 205 647 205" fill="none" stroke="#506579" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="535" y="224" font-family="Arial,sans-serif" font-size="14" fill="#506579" text-anchor="middle">checkIn(now)</text>
+<text x="535" y="245" font-family="Arial,sans-serif" font-size="13" fill="#506579" text-anchor="middle">start - 15m &lt;= now &lt;= start + 15m</text>
+<path d="M435 362 C510 362 550 445 647 445" fill="none" stroke="#506579" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="535" y="410" font-family="Arial,sans-serif" font-size="14" fill="#506579" text-anchor="middle">cancel()</text>
+<rect x="125" y="590" width="835" height="100" rx="10" fill="#fff7e6" stroke="#b88a35" stroke-width="2"/>
+<text x="150" y="628" font-family="Arial,sans-serif" font-size="17" font-weight="bold" fill="#16324f">Persisted status value only: COMPLETED</text>
+<text x="150" y="660" font-family="Arial,sans-serif" font-size="15" fill="#506579">The status can be loaded, but no implemented transition enters it.</text>
+<text x="1010" y="625" font-family="Arial,sans-serif" font-size="15" fill="#506579">Based on</text>
+<text x="1010" y="650" font-family="Arial,sans-serif" font-size="15" fill="#506579">ReservationStates</text>
+<text x="1010" y="675" font-family="Arial,sans-serif" font-size="15" fill="#506579">and Reservation.</text>
 </svg>

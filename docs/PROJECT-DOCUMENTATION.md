@@ -211,14 +211,14 @@ Diagram source: [reservation-state.mmd](diagrams/reservation-state.mmd).
 
 ```mermaid
 stateDiagram-v2
-    [*] --> RESERVED: create valid booking
-    RESERVED --> CHECKED_IN: check in within +/- 15 minutes
+    [*] --> RESERVED: successful reservation creation
+    RESERVED --> CHECKED_IN: check in within inclusive 15-minute window
     RESERVED --> CANCELLED: cancel
+    CHECKED_IN --> [*]
     CANCELLED --> [*]
-    COMPLETED --> [*]
 ```
 
-`COMPLETED` is represented in the persistence vocabulary, but this console release has no transition to that state, automatic completion job, or completion command.
+The implemented state model has two transitions from `RESERVED`: cancel to `CANCELLED`, or check in to `CHECKED_IN` when `start - 15 minutes <= now <= start + 15 minutes`. `CHECKED_IN` and `CANCELLED` reject further lifecycle actions. `COMPLETED` exists as a persisted status value but no transition, completion job, or completion command reaches it in this release.
 
 ## 8. Reservation activity workflow
 

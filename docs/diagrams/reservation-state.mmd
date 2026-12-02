@@ -1,11 +1,18 @@
 stateDiagram-v2
-    [*] --> RESERVED: create valid booking
-    RESERVED --> CHECKED_IN: check in within +/- 15 minutes
+    [*] --> RESERVED: successful reservation creation
+    RESERVED --> CHECKED_IN: check in within inclusive 15-minute window
     RESERVED --> CANCELLED: cancel
-    CHECKED_IN --> [*]: no further operation in this release
+    CHECKED_IN --> [*]
     CANCELLED --> [*]
-    COMPLETED --> [*]
-    note right of COMPLETED
-      Persisted lifecycle value only.
-      No completion action is implemented.
+    note right of CHECKED_IN
+      CHECKED_IN and CANCELLED
+      reject further lifecycle actions.
+    end note
+    note left of RESERVED
+      Check-in is allowed when
+      start - 15 min <= now <= start + 15 min.
+    end note
+    note right of CANCELLED
+      COMPLETED is a persisted status value,
+      but no transition to it is implemented.
     end note
