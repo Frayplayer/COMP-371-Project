@@ -1,6 +1,6 @@
 # Study Room Reservation System — Final Project Documentation
 
-**Author:** Chritopher Youssef
+**Author:** Christopher Youssef
 
 **Student number:** 300197431
 
@@ -318,4 +318,4 @@ Known limitations: student IDs are unauthenticated; seed room metadata is fixed 
 
 ## 14. Individual contribution declaration
 
-I, **Chritopher Youssef**, student number **300197431**, declare that this is my individual COMP 371 project. Complete the accurate personal-work and course-required assistance disclosures in the final-stage declaration in [CP3](checkpoints/CP3-working-system.md) before submission.
+I, **Christopher Youssef**, student number **300197431**, declare that this is my individual COMP 371 project. Complete the accurate personal-work and course-required assistance disclosures in the final-stage declaration in [CP3](checkpoints/CP3-working-system.md) before submission.

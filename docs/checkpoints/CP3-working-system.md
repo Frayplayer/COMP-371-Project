@@ -1,6 +1,6 @@
 # Study Room Reservation System — CP3: Integrated Final Stage
 
-**Author:** Chritopher Youssef
+**Author:** Christopher Youssef
 
 **Student number:** 300197431
 

@@ -1,6 +1,6 @@
 # Study Room Reservation System — CP2: Requirements and Design Refinement
 
-**Author:** Chritopher Youssef
+**Author:** Christopher Youssef
 
 **Student number:** 300197431
 

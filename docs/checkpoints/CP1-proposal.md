@@ -1,6 +1,6 @@
 # Study Room Reservation System — CP1: Proposal Baseline
 
-**Author:** Chritopher Youssef
+**Author:** Christopher Youssef
 
 **Student number:** 300197431
 
