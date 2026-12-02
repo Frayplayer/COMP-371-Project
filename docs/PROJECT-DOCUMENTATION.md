@@ -204,6 +204,8 @@ sequenceDiagram
     Console-->>Student: show reservation ID and status
 ```
 
+<!-- pdf-page-break -->
+
 ## 7. Reservation state model
 
 ![Rendered reservation lifecycle state diagram](diagrams/reservation-state.svg)

@@ -76,6 +76,8 @@ The Repository abstraction isolates persistence. `StandardReservationPolicy` is 
 
 Checked-in reservations are marked `COMPLETED` at or after their scheduled end the next time a relevant service operation loads them. This is a deterministic lazy transition; no background scheduler is required, and reservations that were not checked in remain uncompleted.
 
+The consolidated [documentation PDF](docs/documentation.pdf) embeds the Reservation State Model in Section 7 (page 6).
+
 The [final contribution declaration](docs/CONTRIBUTION-DECLARATION.md) is a separate editable draft with a PDF export. Review the contribution summary, then complete the declaration fields yourself.
 
 The demo video is not included. Do not include private MongoDB credentials in submitted files.
